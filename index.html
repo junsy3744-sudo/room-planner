@@ -237,7 +237,8 @@ const PRESETS=[
 const MEMO=[
  {n:'침대',w:150,d:200,c:'bed',x:1110,y:520,r:0},
  {n:'테이블',w:120,d:70,c:'table',x:668,y:610,r:90},
- {n:'책상',w:120,d:60,c:'table',x:330,y:690,r:90},
+ {n:'책상',w:120,d:60,c:'table',x:361,y:690,r:90},
+ {n:'의자',w:48,d:48,c:'table',x:307,y:690,r:0},
  {n:'냉장고',w:91,d:92,c:'app',x:789,y:345,r:0}
 ];
 const BOUND={x:-150,y:-120,w:1500,h:1060};
@@ -405,11 +406,14 @@ $('load').onclick=()=>{try{const o=JSON.parse($('paste').value);const L=(o.items
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;const f=cur();if(!f)return;const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(m){e.preventDefault();mv(...m)}else if(e.key==='r'||e.key==='R'){$('rot').click()}else if(e.key==='Delete'||e.key==='Backspace'){$('del').click()}});
 new ResizeObserver(()=>draw()).observe(svg);
 
+// one-time: put a 48x48 chair against the middle of the desk's left side (alpha room wall at x=283)
+function addChair(L){if(L.some(f=>f.n==='의자'))return;const k=L.find(f=>f.n==='책상');if(!k)return;let[l,t,,b]=fp(k);if(k.x>283&&k.x<483&&k.y>527&&k.y<821&&l-48<283){k.x+=283-(l-48);l=283+48}L.push({id:nid(),n:'의자',w:48,d:48,c:'table',x:l-24,y:(t+b)/2,r:0})}
 function start(d){
  let s=d&&d.layouts?d:null;
  if(!s){try{s=JSON.parse(localStorage.getItem('home-planner-v1')||'null')}catch(e){}}
- if(s&&s.layouts){st={slot:s.slot||'A',layouts:{A:s.layouts.A||[],B:s.layouts.B||[],C:s.layouts.C||[]},snap:s.snap!==false,dims:s.dims!==false};for(const L of Object.values(st.layouts))for(const f of L)if(typeof f.n==='string')f.n=f.n.replace(/\s*\(메모\)/g,'')}
+ if(s&&s.layouts){st={slot:s.slot||'A',layouts:{A:s.layouts.A||[],B:s.layouts.B||[],C:s.layouts.C||[]},snap:s.snap!==false,dims:s.dims!==false,m1:!!s.m1};for(const L of Object.values(st.layouts))for(const f of L)if(typeof f.n==='string')f.n=f.n.replace(/\s*\(메모\)/g,'')}
  else{for(const m of MEMO)st.layouts.A.push({id:nid(),n:m.n,w:m.w,d:m.d,c:m.c,x:m.x,y:m.y,r:m.r})}
+ if(!st.m1){addChair(st.layouts.A);st.m1=true}
  fit(BOUND);render();
 }
 start(null);
