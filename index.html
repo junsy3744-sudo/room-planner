@@ -9,8 +9,9 @@
 <meta property="og:title" content="신혼희망타운">
 <meta property="og:description" content="신혼희망타운 가구 배치 도면">
 <meta property="og:url" content="https://junsy3744-sudo.github.io/room-planner/">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f3f4f6,#111418);--panel:light-dark(#ffffff,#1b2027);--ink:light-dark(#191f28,#eceff3);--mut:light-dark(#6b7684,#9aa4b0);
@@ -52,6 +53,9 @@ h2{font-size:16px;font-weight:700;margin:0 0 12px;letter-spacing:-.02em}
 .chips button{font-size:14px;min-height:40px;padding:4px 12px;border-radius:999px;background:var(--soft);border-color:transparent}
 .chips b{font-weight:600}.chips small{color:var(--mut);margin-left:4px;font-weight:500}
 .cat{font-size:12px;font-weight:600;color:var(--mut);margin:12px 0 6px}
+.custom{background:var(--soft);border-radius:14px;padding:12px}
+.custom h3{margin:0 0 8px;font-size:15px;font-weight:700;color:var(--ink)}
+.custom input{background:#fff}
 #list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 #list li button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:8px;background:var(--soft);border-color:transparent;font-weight:500}
 #list li button.sel{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,var(--panel))}
@@ -137,14 +141,18 @@ textarea{width:100%;min-height:84px;margin-top:8px;font:13px/1.45 ui-monospace,m
 
 <section class="card">
 <h2>가구 추가</h2>
-<div id="presets"></div>
-<div class="cat">직접 입력</div>
+<div class="custom">
+<h3>내 가구 직접 추가</h3>
 <div class="grid3">
-<label>이름<input id="cName" value="가구" autocomplete="off"></label>
-<label>가로 cm<input id="cW" type="number" inputmode="numeric" value="100"></label>
-<label>세로 cm<input id="cD" type="number" inputmode="numeric" value="50"></label>
+<label>이름<input id="cName" placeholder="예: 소파" autocomplete="off"></label>
+<label>가로 cm<input id="cW" type="number" inputmode="numeric" min="5" max="800" placeholder="예: 200"></label>
+<label>세로 cm<input id="cD" type="number" inputmode="numeric" min="5" max="800" placeholder="예: 90"></label>
 </div>
-<button id="cAdd" class="pri" style="margin-top:8px;width:100%">화면 가운데에 놓기</button>
+<button id="cAdd" class="pri" style="margin-top:10px;width:100%">도면에 추가</button>
+<p id="cMsg" class="warn" style="margin:8px 0 0" hidden></p>
+</div>
+<div class="cat" style="margin-top:14px">자주 쓰는 가구</div>
+<div id="presets"></div>
 <p class="note" style="margin:8px 0 0">기본 크기는 흔한 제품 크기예요. 실제 살 제품 치수로 고쳐서 쓰세요.</p>
 </section>
 
@@ -368,7 +376,7 @@ function center(){return{x:sn(vb.x+vb.w/2),y:sn(vb.y+vb.h/2)}}
 function add(n,w,d,c){push();let{x,y}=center();if(!roomAt(x,y)){x=668;y=600}const f={id:nid(),n,w:+w,d:+d,c,x,y,r:0};items().push(f);sel=f.id;$('status').textContent=`${n}을(를) 놓았어요. 끌어서 옮겨 보세요.`;render()}
 $('presets').innerHTML=PRESETS.map(([g,a])=>`<div class="cat">${g}</div><div class="chips">`+a.map(([n,w,d,c],i)=>`<button data-p="${esc(n)}|${w}|${d}|${c}"><b>${n}</b><small>${w}×${d}</small></button>`).join('')+`</div>`).join('');
 $('presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const[n,w,d,c]=b.dataset.p.split('|');add(n,w,d,c)});
-$('cAdd').onclick=()=>{const w=Math.max(5,Math.min(800,+$('cW').value||0)),d=Math.max(5,Math.min(800,+$('cD').value||0));if(!w||!d)return;add(($('cName').value||'가구').slice(0,30),w,d,'etc')};
+$('cAdd').onclick=()=>{const m=$('cMsg'),n=$('cName').value.trim(),w=+$('cW').value,d=+$('cD').value;let e='';if(!n)e='가구 이름을 적어 주세요.';else if(!w||!d)e='가로·세로 크기를 cm로 적어 주세요.';else if(w<5||d<5||w>800||d>800)e='크기는 5~800cm 사이로 적어 주세요.';m.textContent=e;m.hidden=!e;if(e)return;add(n.slice(0,30),w,d,'etc');$('cName').value='';$('cW').value='';$('cD').value=''};
 const cur=()=>items().find(x=>x.id===sel);
 const mv=(dx,dy)=>{const f=cur();if(!f)return;push();const s=st.snap?5:1;f.x+=dx*s;f.y+=dy*s;render()};
 $('nu').onclick=()=>mv(0,-1);$('nd').onclick=()=>mv(0,1);$('nl').onclick=()=>mv(-1,0);$('nr').onclick=()=>mv(1,0);
