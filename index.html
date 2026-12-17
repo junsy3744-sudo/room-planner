@@ -177,7 +177,7 @@ const ROOMS=[
  {id:'b2',name:'침실2',t:'w',r:[[0,527,270,821]]},
  {id:'alpha',name:'알파룸',t:'w',r:[[283,527,483,821]]},
  {id:'liv',name:'거실',t:'w',r:[[493,394,843,821]]},
- {id:'hall',name:'복도',t:'w',r:[[165,394,493,512]]},
+ {id:'hall',name:'복도',nl:1,t:'w',r:[[165,394,493,512]]},
  {id:'b1',name:'침실1',t:'w',r:[[858,394,1198,694]]},
  {id:'kit',name:'주방/식당',t:'w',r:[[590,0,843,200],[590,200,843,394],[540,172,590,394]],lx:680,ly:290},
  {id:'util',name:'다용도실',t:'t',r:[[380,0,575,157]]},
@@ -258,10 +258,10 @@ function draw(){
  for(const rm of ROOMS){const f=rm.t==='w'?'url(#wd)':rm.t==='t'?'url(#tl)':FL[rm.t];for(const r of rm.r)h+=rectEl(r,`fill="${f}"`,`data-room="${rm.id}"`)}
  for(const r of SOLID)h+=rectEl(r,'fill="#6b6f74"');
  for(const d of DOORS)h+=rectEl(d,'fill="#ead9bb"');
- h+=rectEl(FRONT,'fill="#f6f3ec"')+`<text x="${(FRONT[0]+FRONT[2])/2}" y="${FRONT[1]-5}" font-size="${fs*.9}" text-anchor="middle" fill="#6b6f74">현관문</text>`;
+ h+=rectEl(FRONT,'fill="#f6f3ec"');
  for(const w of WINS)h+=rectEl(w,'fill="#bfe0f2" stroke="#6aa9cc"',`stroke-width="${lw}"`);
- for(const x of FIX){const r=x.r,cx=(r[0]+r[2])/2,cy=(r[1]+r[3])/2;h+=rectEl(r,'fill="#f7f5f0" stroke="#a9a59c"',`stroke-width="${lw}"`)+`<text x="${cx}" y="${cy}" font-size="${fs*.8}" fill="#7a766d" text-anchor="middle" dominant-baseline="middle"${x.v?` transform="rotate(-90 ${cx} ${cy})"`:''}>${x.n}</text>`}
- for(const rm of ROOMS){const r=rm.r[0],cx=rm.lx??(r[0]+r[2])/2,cy=rm.ly??(r[1]+r[3])/2;const dark=rm.t==='f';
+ for(const x of FIX)h+=rectEl(x.r,'fill="#f7f5f0" stroke="#a9a59c"',`stroke-width="${lw}"`);
+ for(const rm of ROOMS){if(rm.nl)continue;const r=rm.r[0],cx=rm.lx??(r[0]+r[2])/2,cy=rm.ly??(r[1]+r[3])/2;const dark=rm.t==='f';
   h+=`<text x="${cx}" y="${cy}" font-size="${fs*1.05}" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="${dark?'#fff':'#4a3f30'}" opacity=".85" pointer-events="none">${rm.name}</text>`}
  let dimIn='';
  if(st.dims){const inn=d=>d[0]>=0&&d[0]<=1198&&d[1]>=0&&d[1]<=835;
