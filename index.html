@@ -179,19 +179,19 @@ const ROOMS=[
  {id:'liv',name:'거실',t:'w',r:[[493,394,843,821]]},
  {id:'hall',name:'복도',nl:1,t:'w',r:[[165,394,493,512]]},
  {id:'b1',name:'침실1',t:'w',r:[[858,394,1198,694]]},
- {id:'kit',name:'주방/식당',t:'w',r:[[590,0,843,200],[590,200,843,394],[540,172,590,394]],lx:680,ly:290},
+ {id:'kit',name:'주방/식당',t:'w',r:[[590,0,843,200],[590,200,843,394],[540,172,590,394]],lr:1},
  {id:'util',name:'다용도실',t:'t',r:[[380,0,575,157]]},
- {id:'ent',name:'현관',t:'s',r:[[165,268,365,394]],lx:265,ly:298},
+ {id:'ent',name:'현관',t:'s',r:[[165,268,365,394]]},
  {id:'pan',name:'팬트리',t:'w',r:[[403,334,528,394]]},
  {id:'bath1',name:'욕실1',t:'t',r:[[0,302,150,512]]},
- {id:'bath2',name:'욕실2',t:'t',r:[[905,148,1008,215],[858,215,1008,374]],ly:300},
+ {id:'bath2',name:'욕실2',t:'t',r:[[905,148,1008,215],[858,215,1008,374]],lr:1},
  {id:'dress',name:'드레스룸',t:'w',r:[[1028,146,1198,280]]},
  {id:'powder',name:'파우더룸',t:'w',r:[[1028,288,1198,394]]},
  {id:'balc',name:'발코니',t:'t',r:[[868,709,1021,835]]},
  {id:'esc',name:'하향식 피난구',t:'t',r:[[1036,709,1198,835]]}
 ];
 const SOLID=[[380,172,528,311],[843,0,890,200]];
-const BUILTIN=[{r:[0,527,144,592],n:['붙박이장','(유상옵션)']}];
+const BUILTIN=[{r:[0,527,144,592],n:['붙박이장','(유상옵션)'],sz:'144×65'}];
 const DOORS=[[150,445,165,505],[190,512,262,527],[390,512,478,527],[843,394,858,476],[575,25,590,140],[1008,300,1028,368],[1035,280,1115,288],[885,694,1005,709],[1021,735,1036,805]];
 const FRONT=[215,253,300,268];
 const WINS=[[45,821,215,836],[310,821,440,836],[530,821,800,836],[430,-15,535,0],[660,-15,780,0],[1065,131,1160,146],[880,835,1010,850]];
@@ -226,7 +226,7 @@ const MEMO=[
  {n:'책상',w:120,d:60,c:'table',x:330,y:690,r:90},
  {n:'냉장고',w:91,d:92,c:'app',x:789,y:345,r:0}
 ];
-const BOUND={x:-265,y:-120,w:1725,h:1060};
+const BOUND={x:-150,y:-120,w:1500,h:1060};
 const FOCUS={all:BOUND,liv:{x:460,y:-30,w:520,h:880},b1:{x:820,y:120,w:420,h:600},b2:{x:-40,y:280,w:350,h:580},alpha:{x:250,y:480,w:270,h:380},dress:{x:830,y:120,w:400,h:300}};
 
 const svg=document.getElementById('svg');
@@ -258,12 +258,12 @@ function draw(){
  h+=`<g fill="#2d2f33">`;for(const r of[...ROOMS.flatMap(rm=>rm.r),...SOLID])h+=rectEl([r[0]-T,r[1]-T,r[2]+T,r[3]+T],'');h+=`</g>`;
  for(const rm of ROOMS){const f=rm.t==='w'?'url(#wd)':rm.t==='t'?'url(#tl)':FL[rm.t];for(const r of rm.r)h+=rectEl(r,`fill="${f}"`,`data-room="${rm.id}"`)}
  for(const r of SOLID)h+=rectEl(r,'fill="#6b6f74"');
- for(const b of BUILTIN){const r=b.r,cx=(r[0]+r[2])/2,cy=(r[1]+r[3])/2,fz=Math.min(fs,(r[2]-r[0])*.9/5.6,(r[3]-r[1])/2.6);h+=rectEl(r,'fill="#6b6f74"')+`<text x="${cx}" y="${cy}" font-size="${fz}" fill="#fff" text-anchor="middle" pointer-events="none"><tspan x="${cx}" dy="-.15em">${b.n[0]}</tspan><tspan x="${cx}" dy="1.15em">${b.n[1]}</tspan></text>`}
+ for(const b of BUILTIN){const r=b.r,cx=(r[0]+r[2])/2,cy=(r[1]+r[3])/2,fz=Math.min(fs,(r[2]-r[0])*.9/5.6,(r[3]-r[1])/3.9);h+=rectEl(r,'fill="#6b6f74"')+`<text x="${cx}" y="${cy}" font-size="${fz}" fill="#fff" text-anchor="middle" pointer-events="none"><tspan x="${cx}" dy="-.725em">${b.n[0]}</tspan><tspan x="${cx}" dy="1.15em">${b.n[1]}</tspan><tspan x="${cx}" dy="1.15em" font-size="${fz*.85}" fill="#e6e8ea">${b.sz}</tspan></text>`}
  for(const d of DOORS)h+=rectEl(d,'fill="#ead9bb"');
  h+=rectEl(FRONT,'fill="#f6f3ec"');
  for(const w of WINS)h+=rectEl(w,'fill="#bfe0f2" stroke="#6aa9cc"',`stroke-width="${lw}"`);
  for(const x of FIX)h+=rectEl(x.r,'fill="#f7f5f0" stroke="#a9a59c"',`stroke-width="${lw}"`);
- for(const rm of ROOMS){if(rm.nl)continue;const r=rm.r[0],cx=rm.lx??(r[0]+r[2])/2,cy=rm.ly??(r[1]+r[3])/2;const dark=rm.t==='f';
+ for(const rm of ROOMS){if(rm.nl)continue;const r=rm.r[rm.lr??0],cx=(r[0]+r[2])/2,cy=(r[1]+r[3])/2;const dark=rm.t==='f';
   h+=`<text x="${cx}" y="${cy}" font-size="${fs*1.05}" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="${dark?'#fff':'#4a3f30'}" opacity=".85" pointer-events="none">${rm.name}</text>`}
  let dimIn='';
  if(st.dims){const inn=d=>d[0]>=0&&d[0]<=1198&&d[1]>=0&&d[1]<=835;
@@ -271,8 +271,7 @@ function draw(){
   for(const[x1,y1,x2,y2,l,op]of DIMS.filter(d=>inn(d)===!!grp)){const hz=y1===y2,t=6/k;
    if(!grp)for(const[px,py]of[[x1,y1],[x2,y2]]){const w=ext(px,py,hz),g=4/k,o=5/k;if(w==null)continue;const ea=`stroke-width="${lw*.6}" opacity=".6"`;h+=hz?`<line x1="${px}" y1="${py<0?w-g:w+g}" x2="${px}" y2="${py<0?py-o:py+o}" ${ea}/>`:`<line x1="${px<0?w-g:w+g}" y1="${py}" x2="${px<0?px-o:px+o}" y2="${py}" ${ea}/>`}
    h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`+(hz?`<line x1="${x1}" y1="${y1-t}" x2="${x1}" y2="${y1+t}"/><line x1="${x2}" y1="${y2-t}" x2="${x2}" y2="${y2+t}"/>`:`<line x1="${x1-t}" y1="${y1}" x2="${x1+t}" y2="${y1}"/><line x1="${x2-t}" y1="${y2}" x2="${x2+t}" y2="${y2}"/>`);
-   const q=op||{},s=q.s||(x1<0?'l':'r');let tx=(x1+x2)/2,ty=q.ty??(y1+y2)/2,an='middle';
-   if(!hz){tx=s==='l'?x1-6/k:x1+6/k;an=s==='l'?'end':'start'}
+   const tx=(x1+x2)/2,ty=(y1+y2)/2,an='middle';
    h+=`<text x="${tx}" y="${ty}" stroke="#fff" stroke-width="${5/k}" stroke-linejoin="round" paint-order="stroke" text-anchor="${an}" dominant-baseline="middle">${fmtM(parseFloat(l))}</text>`}
   h+=`</g>`;if(grp){dimIn=h;h=o}else h=o+h}}
  for(const f of items()){const[a,b,c,d]=fp(f),s=f.id===sel,bad=hitsWall(f)||overl(f);
