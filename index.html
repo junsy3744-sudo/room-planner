@@ -307,7 +307,7 @@ function panel(){
 function render(){draw();panel();save()}
 
 function toSvg(cx,cy){const m=svg.getScreenCTM();if(!m)return{x:0,y:0};const p=new DOMPoint(cx,cy).matrixTransform(m.inverse());return{x:p.x,y:p.y}}
-function zoomAt(cx,cy,f){const p=toSvg(cx,cy);const nw=Math.min(3000,Math.max(140,vb.w/f));const s=nw/vb.w;vb.x=p.x-(p.x-vb.x)*s;vb.y=p.y-(p.y-vb.y)*s;vb.w=nw;vb.h=vb.h*s;draw()}
+function zoomAt(cx,cy,f){const p=toSvg(cx,cy);const nw=Math.min(baseW,Math.max(140,vb.w/f));const s=nw/vb.w;vb.x=p.x-(p.x-vb.x)*s;vb.y=p.y-(p.y-vb.y)*s;vb.w=nw;vb.h=vb.h*s;draw()}
 function fit(r){const W=svg.clientWidth||1,H=svg.clientHeight||1,a=W/H;let w=r.w,h=r.h;if(w/h<a)w=h*a;else h=w/a;vb={x:r.x-(w-r.w)/2,y:r.y-(h-r.h)/2,w,h};if(r===BOUND)baseW=w;draw()}
 const sn=v=>st.snap?Math.round(v/5)*5:Math.round(v);
 
