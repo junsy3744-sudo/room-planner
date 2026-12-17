@@ -265,7 +265,7 @@ function draw(){
   h+=`<text x="${cx}" y="${cy}" font-size="${fs*1.05}" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="${dark?'#fff':'#4a3f30'}" opacity=".85" pointer-events="none">${rm.name}</text>`}
  let dimIn='';
  if(st.dims){const inn=d=>d[0]>=0&&d[0]<=1198&&d[1]>=0&&d[1]<=835;
-  for(const grp of[0,1]){const o=h;h=`<g stroke="#1f5a4c" stroke-width="${lw*1.1}" fill="#1f5a4c" font-size="${fs}" font-weight="700" pointer-events="none">`;
+  for(const grp of[0,1]){const o=h;h=`<g stroke="#1f5a4c" stroke-width="${lw*1.1}" fill="#1f5a4c" font-size="${fs}" font-weight="${grp?400:700}" pointer-events="none">`;
   for(const[x1,y1,x2,y2,l]of DIMS.filter(d=>inn(d)===!!grp)){const hz=y1===y2,t=6/k;
    if(!grp)for(const[px,py]of[[x1,y1],[x2,y2]]){const w=ext(px,py,hz),g=4/k,o=5/k;if(w==null)continue;const ea=`stroke-width="${lw*.6}" opacity=".6"`;h+=hz?`<line x1="${px}" y1="${py<0?w-g:w+g}" x2="${px}" y2="${py<0?py-o:py+o}" ${ea}/>`:`<line x1="${px<0?w-g:w+g}" y1="${py}" x2="${px<0?px-o:px+o}" y2="${py}" ${ea}/>`}
    h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`+(hz?`<line x1="${x1}" y1="${y1-t}" x2="${x1}" y2="${y1+t}"/><line x1="${x2}" y1="${y2-t}" x2="${x2}" y2="${y2+t}"/>`:`<line x1="${x1-t}" y1="${y1}" x2="${x1+t}" y2="${y1}"/><line x1="${x2-t}" y1="${y2}" x2="${x2+t}" y2="${y2}"/>`);
