@@ -268,7 +268,7 @@ function draw(){
   h+=`<text x="${cx}" y="${cy}" font-size="${fs*1.05}" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="${dark?'#fff':'#4a3f30'}" opacity=".85" pointer-events="none">${rm.name}</text>`}
  let dimIn='';
  if(st.dims){const inn=d=>d[0]>=0&&d[0]<=1198&&d[1]>=0&&d[1]<=835;
-  for(const grp of[0,1]){const o=h;h=`<g stroke="#1f5a4c" stroke-width="${lw*1.1}" fill="#1f5a4c" font-size="${fs}" font-weight="${grp?400:700}" pointer-events="none">`;
+  for(const grp of[0,1]){const o=h;h=`<g stroke="${grp?'#8b9693':'#1f5a4c'}" stroke-width="${lw*(grp?.75:1.1)}" fill="#1f5a4c" font-size="${fs}" font-weight="${grp?400:700}" pointer-events="none">`;
   for(const[x1,y1,x2,y2,l,op]of DIMS.filter(d=>inn(d)===!!grp)){const hz=y1===y2,t=6/k;
    const ea=`stroke-width="${lw*.8}" opacity=".7" stroke-dasharray="${4/k} ${3/k}"`;
    if(grp&&op&&op.e)op.e.forEach((A,i)=>{if(!A)return;const P=i?[x2,y2]:[x1,y1],dx=P[0]-A[0],dy=P[1]-A[1],L=Math.hypot(dx,dy)||1,o=5/k;h+=`<line x1="${A[0]}" y1="${A[1]}" x2="${P[0]+dx/L*o}" y2="${P[1]+dy/L*o}" ${ea}/>`});
