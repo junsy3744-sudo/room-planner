@@ -293,8 +293,8 @@ function draw(){
   h+=`</g>`;if(grp){dimIn=h;h=o}else h=o+h}}
  h+=dimIn;
  for(const f of items()){const[a,b,c,d]=fp(f),s=f.id===sel,bad=hitsWall(f)||overl(f);
-  const w=c-a,hh=d-b,lab=esc(f.n),sz=`${f.w}×${f.d}`,ov=/테이블/.test(f.n);const raw=String(f.n),em=t=>[...t].reduce((s,ch)=>s+(/[가-힣]/.test(ch)?1:.6),0),wd=raw.trim().split(/\s+/),hf=Math.ceil(raw.length/2),fit=l=>Math.min(fs,w*(ov?.72:.9)/Math.max(2,...l.map(em),em(sz)*.85),hh/((l.length+1)*1.3));let ln=[raw],fz=fit(ln);for(const c of[wd.length>1?wd:null,raw.length>3&&wd.length<2?[raw.slice(0,hf),raw.slice(hf)]:null])if(c&&fit(c)>fz*1.15){ln=c;fz=fit(c)}
-  h+=`<g data-id="${f.id}" style="cursor:move">${ov?`<ellipse cx="${f.x}" cy="${f.y}" rx="${w/2}" ry="${hh/2}"`:`<rect x="${a}" y="${b}" width="${w}" height="${hh}" rx="${Math.min(4,w/8)}"`} fill="${CATS[f.c]||CATS.etc}" fill-opacity=".92" stroke="${bad?'#e8553a':s?'#1d2630':'#5c6670'}" stroke-width="${(s?2.5:1.2)*lw}"${bad?` stroke-dasharray="${5/k} ${3/k}"`:''}/>`;
+  const w=c-a,hh=d-b,lab=esc(f.n),sz=`${f.w}×${f.d}`,ov=/테이블/.test(f.n);const raw=String(f.n),em=t=>[...t].reduce((s,ch)=>s+(/[가-힣]/.test(ch)?1:.6),0),wd=raw.trim().split(/\s+/),hf=Math.ceil(raw.length/2),fit=l=>Math.min(fs,w*(ov?.82:.9)/Math.max(2,...l.map(em),em(sz)*.85),hh/((l.length+1)*1.3));let ln=[raw],fz=fit(ln);for(const c of[wd.length>1?wd:null,raw.length>3&&wd.length<2?[raw.slice(0,hf),raw.slice(hf)]:null])if(c&&fit(c)>fz*1.15){ln=c;fz=fit(c)}
+  h+=`<g data-id="${f.id}" style="cursor:move"><rect x="${a}" y="${b}" width="${w}" height="${hh}" rx="${ov?Math.min(w,hh)/2:Math.min(4,w/8)}" fill="${CATS[f.c]||CATS.etc}" fill-opacity=".92" stroke="${bad?'#e8553a':s?'#1d2630':'#5c6670'}" stroke-width="${(s?2.5:1.2)*lw}"${bad?` stroke-dasharray="${5/k} ${3/k}"`:''}/>`;
   h+=`<text x="${f.x}" y="${f.y}" font-size="${fz}" text-anchor="middle" fill="#1d2630" pointer-events="none">`+ln.map((t,i)=>`<tspan x="${f.x}" dy="${i?1.15:-.15-(ln.length-1)*.575}em">${esc(t)}</tspan>`).join('')+`<tspan x="${f.x}" dy="1.15em" font-size="${fz*.85}" fill="#4a5560">${sz}</tspan></text></g>`}
  for(const[x1,y1,x2,y2]of guides)h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e0218a" stroke-width="${lw*1.6}" stroke-dasharray="${6/k} ${3/k}" pointer-events="none"/>`;
  const sf=items().find(f=>f.id===sel);
@@ -326,7 +326,9 @@ function snapUI(){const s=snaps()[st.slot];$('sload').disabled=!(s&&Array.isArra
 function render(){draw();panel();snapUI();save()}
 
 function toSvg(cx,cy){const m=svg.getScreenCTM();if(!m)return{x:0,y:0};const p=new DOMPoint(cx,cy).matrixTransform(m.inverse());return{x:p.x,y:p.y}}
-function zoomAt(cx,cy,f){const p=toSvg(cx,cy);const nw=Math.min(baseW,Math.max(140,vb.w/f));const s=nw/vb.w;vb.x=p.x-(p.x-vb.x)*s;vb.y=p.y-(p.y-vb.y)*s;vb.w=nw;vb.h=vb.h*s;draw()}
+function atFull(){return vb.w>=baseW-.5}
+function home(){for(const x of $('focus').children)x.classList.toggle('on',x.dataset.f==='all');fit(BOUND)}
+function zoomAt(cx,cy,f){const p=toSvg(cx,cy);const nw=Math.min(baseW,Math.max(140,vb.w/f));if(nw>=baseW-.5){home();return}const s=nw/vb.w;vb.x=p.x-(p.x-vb.x)*s;vb.y=p.y-(p.y-vb.y)*s;vb.w=nw;vb.h=vb.h*s;draw()}
 function fit(r){const W=svg.clientWidth||1,H=svg.clientHeight||1,a=W/H;let w=r.w,h=r.h;if(w/h<a)w=h*a;else h=w/a;vb={x:r.x-(w-r.w)/2,y:r.y-(h-r.h)/2,w,h};if(r===BOUND)baseW=w;draw()}
 const sn=v=>st.snap?Math.round(v/5)*5:Math.round(v);
 
@@ -364,8 +366,9 @@ svg.addEventListener('pointermove',e=>{
 });
 function up(e){
  ptrs.delete(e.pointerId);guides=[];
- if(pinch){if(ptrs.size<2)pinch=null;drag=null;return}
+ if(pinch){if(ptrs.size<2){pinch=null;if(atFull())home()}drag=null;return}
  if(!drag)return;
+ if(drag.pan&&drag.moved&&atFull())home();
  if(drag.pan&&!drag.moved){const p=toSvg(e.clientX,e.clientY),ra=roomAt(p.x,p.y);sel=null;$('status').textContent=ra?`${ra.rm.name} · 이 부분 ${N(ra.r[2]-ra.r[0])}×${M(ra.r[3]-ra.r[1])}`:'가구를 고르면 벽까지 남는 거리가 보여요.';render()}
  else if(drag.f&&drag.moved){hist.push(drag.start);const f=drag.f;$('status').textContent=hitsWall(f)?`${f.n}: 벽이나 방 밖에 걸려 있어요`:overl(f)?`${f.n}: 다른 가구와 겹쳐요`:`${f.n} 놓았어요`;render()}
  drag=null;
