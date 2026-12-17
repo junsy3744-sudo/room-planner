@@ -37,6 +37,7 @@ button.on{background:var(--acc2);color:#fff;border-color:var(--acc2)}
 button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
 button.dan{color:var(--acc)}
 button.sm{min-height:40px;padding:4px 11px;font-size:15px}
+button:disabled{opacity:.4;cursor:default}
 input,select{min-height:44px;padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:var(--panel);width:100%}
 label{font-size:13px;color:var(--mut);display:grid;gap:2px}
 h2{font-size:16px;margin:0 0 8px}
@@ -144,7 +145,7 @@ textarea{width:100%;min-height:80px;font:13px/1.4 ui-monospace,monospace;border-
 
 <section class="card">
 <div class="row" style="justify-content:space-between"><h2 style="margin:0">배치된 가구 <span id="cnt"></span></h2>
-<div class="row"><button id="memo" class="sm">기본 배치 불러오기</button><button id="clear" class="sm dan">모두 지우기</button></div></div>
+<div class="row"><button id="ssave" class="sm">저장</button><button id="sload" class="sm">마지막 저장 불러오기</button><button id="clear" class="sm dan">모두 지우기</button></div></div>
 <div id="confirm" style="margin-top:8px"><span class="warn">이 배치안의 가구를 모두 지울까요?</span><button id="clearYes" class="sm dan">지우기</button><button id="clearNo" class="sm">취소</button></div>
 <ul id="list" style="margin-top:8px"></ul>
 </section>
@@ -304,7 +305,9 @@ function panel(){
  $('dims').classList.toggle('on',st.dims);$('dims').setAttribute('aria-pressed',st.dims);
  for(const b of $('slot').querySelectorAll('[data-s]'))b.classList.toggle('on',b.dataset.s===st.slot);
 }
-function render(){draw();panel();save()}
+function snaps(){try{return JSON.parse(localStorage.getItem('home-planner-snap-v1')||'{}')||{}}catch(e){return{}}}
+function snapUI(){const s=snaps()[st.slot];$('sload').disabled=!(s&&Array.isArray(s.items))}
+function render(){draw();panel();snapUI();save()}
 
 function toSvg(cx,cy){const m=svg.getScreenCTM();if(!m)return{x:0,y:0};const p=new DOMPoint(cx,cy).matrixTransform(m.inverse());return{x:p.x,y:p.y}}
 function zoomAt(cx,cy,f){const p=toSvg(cx,cy);const nw=Math.min(baseW,Math.max(140,vb.w/f));const s=nw/vb.w;vb.x=p.x-(p.x-vb.x)*s;vb.y=p.y-(p.y-vb.y)*s;vb.w=nw;vb.h=vb.h*s;draw()}
@@ -376,7 +379,9 @@ $('zout').onclick=()=>{const b=svg.getBoundingClientRect();zoomAt(b.left+b.width
 $('focus').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;for(const x of $('focus').children)x.classList.toggle('on',x===b);fit(FOCUS[b.dataset.f]||BOUND)};
 $('zpct').onclick=()=>{for(const x of $('focus').children)x.classList.toggle('on',x.dataset.f==='all');fit(BOUND)};
 $('slot').onclick=e=>{const b=e.target.closest('[data-s]');if(!b||b.dataset.s===st.slot)return;st.slot=b.dataset.s;sel=null;hist=[];render()};
-$('memo').onclick=()=>{push();for(const m of MEMO)items().push({id:nid(),n:m.n,w:m.w,d:m.d,c:m.c,x:m.x,y:m.y,r:m.r});$('status').textContent='기본 배치를 불러왔어요.';render()};
+const hm=t=>{const d=new Date(t);return d.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})};
+$('ssave').onclick=()=>{const s=snaps();s[st.slot]={t:Date.now(),items:JSON.parse(JSON.stringify(items()))};try{localStorage.setItem('home-planner-snap-v1',JSON.stringify(s));$('status').textContent=`배치안 ${st.slot}를 저장했어요 (${hm(s[st.slot].t)}).`}catch(e){$('status').textContent='저장하지 못했어요.'}snapUI()};
+$('sload').onclick=()=>{const s=snaps()[st.slot];if(!s||!Array.isArray(s.items))return;push();st.layouts[st.slot]=s.items.map(f=>({...f,id:nid()}));sel=null;$('status').textContent=`배치안 ${st.slot}를 마지막 저장(${hm(s.t)})으로 되돌렸어요.`;render()};
 $('clear').onclick=()=>$('confirm').classList.add('show');
 $('clearNo').onclick=()=>$('confirm').classList.remove('show');
 $('clearYes').onclick=()=>{push();st.layouts[st.slot]=[];sel=null;$('confirm').classList.remove('show');render()};
