@@ -317,7 +317,10 @@ function panel(){
 }
 function snaps(){try{return JSON.parse(localStorage.getItem('home-planner-snap-v1')||'{}')||{}}catch(e){return{}}}
 function snapUI(){const s=snaps()[st.slot];$('sload').disabled=!(s&&Array.isArray(s.items))}
-function render(){draw();panel();snapUI();save()}
+// keep furniture inside the house outline (outer edge of all rooms)
+const HOUSE=[0,0,1198,835];
+function clampF(f){const[a,b,c,d]=fp(f),w=c-a,h=d-b,cx=(HOUSE[0]+HOUSE[2])/2,cy=(HOUSE[1]+HOUSE[3])/2;f.x=w>=HOUSE[2]-HOUSE[0]?cx:Math.min(Math.max(f.x,HOUSE[0]+w/2),HOUSE[2]-w/2);f.y=h>=HOUSE[3]-HOUSE[1]?cy:Math.min(Math.max(f.y,HOUSE[1]+h/2),HOUSE[3]-h/2)}
+function render(){items().forEach(clampF);draw();panel();snapUI();save()}
 
 function toSvg(cx,cy){const m=svg.getScreenCTM();if(!m)return{x:0,y:0};const p=new DOMPoint(cx,cy).matrixTransform(m.inverse());return{x:p.x,y:p.y}}
 function atFull(){return vb.w>=baseW-.5}
@@ -356,6 +359,7 @@ svg.addEventListener('pointermove',e=>{
  if(drag.pan){const dx=e.clientX-drag.cx,dy=e.clientY-drag.cy;if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;const k=ppc();vb.x-=dx/k;vb.y-=dy/k;drag.cx=e.clientX;drag.cy=e.clientY;draw();return}
  const p=toSvg(e.clientX,e.clientY),f=drag.f;let nx=p.x-drag.ox,ny=p.y-drag.oy;
  if(st.snap){const a=align(f,nx,ny);nx=a.x;ny=a.y;guides=a.g}else{nx=Math.round(nx);ny=Math.round(ny);guides=[]}
+ {const o={...f,x:nx,y:ny};clampF(o);nx=o.x;ny=o.y}
  if(nx!==f.x||ny!==f.y)drag.moved=true;f.x=nx;f.y=ny;draw();if(drag.moved)$('status').textContent=`${f.n} 옮기는 중`+(guides.length?' · 줄 맞춤':'')
 });
 function up(e){
