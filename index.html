@@ -231,7 +231,7 @@ const FOCUS={all:BOUND,liv:{x:460,y:-30,w:520,h:880},b1:{x:820,y:120,w:420,h:600
 
 const svg=document.getElementById('svg');
 const $=i=>document.getElementById(i);
-const N=v=>+(v/100).toFixed(3),fmtM=v=>(Math.round(v*1000)%10?v.toFixed(3):v.toFixed(2))+'m',M=v=>fmtM(v/100);
+const N=v=>+(v/100).toFixed(3),fmtM=v=>+v.toFixed(3)+'m',M=v=>fmtM(v/100);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let st={slot:'A',layouts:{A:[],B:[],C:[]},snap:true,dims:true};
 let vb={...BOUND},sel=null,hist=[],uid=1,baseW=BOUND.w;
