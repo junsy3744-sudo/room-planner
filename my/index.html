@@ -164,7 +164,7 @@ textarea{width:100%;min-height:84px;margin-top:8px;font:13px/1.45 ui-monospace,m
 <p class="note" style="margin:4px 0 10px">처음 한 번, 또는 비밀번호나 열쇠를 바꿀 때만 해요. 열쇠는 비밀번호로 잠가서 저장소에 올라가고, 그다음부터는 어느 기기에서든 비밀번호만 치면 저장할 수 있어요.</p>
 <div style="display:grid;gap:8px">
 <label>열쇠(GitHub 토큰)<input id="sTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_로 시작하는 글자"></label>
-<label>새 비밀번호 (12자 이상, 15자 이상 권장)<input id="sPw" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></label>
+<label>새 비밀번호 (길수록 안전해요)<input id="sPw" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></label>
 <label>새 비밀번호 한 번 더<input id="sPw2" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></label>
 <button id="sGo" class="pri sm">세팅하기</button>
 <p id="sMsg" class="note" style="margin:0"></p>
@@ -524,18 +524,16 @@ $('gPwOk').onclick=async()=>{const pw=$('gPw').value;if(!pw){gMsg('비밀번호 
   memTok=t;$('gPw').value='';$('gPwBox').hidden=true;gPush(false);
  }catch(e){gMsg(e&&e.st?'비밀번호 정보를 읽지 못했어요. 잠시 뒤 다시 눌러 주세요.':'비밀번호 정보를 읽지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.')}finally{$('gPwOk').disabled=false}};
 $('gPwNo').onclick=()=>{$('gPw').value='';$('gPwBox').hidden=true;gMsg('')};
-let shortOk=false;
 $('sGo').onclick=async()=>{const m=t=>{$('sMsg').textContent=t},t=$('sTok').value.trim(),p=$('sPw').value,p2=$('sPw2').value;
  if(!t){m('열쇠 칸이 비어 있어요. 열쇠 없이는 세팅할 수 없어요.');return}
- if(p.length<12){m('비밀번호는 12자 이상이어야 해요.');shortOk=false;return}
+ if(!p){m('비밀번호 칸이 비어 있어요.');return}
  if(p!==p2){m('두 비밀번호가 서로 달라요. 다시 넣어 주세요.');return}
- if(p.length<15&&!shortOk){shortOk=true;m('15자 이상이면 더 안전해요. 이대로 쓰려면 세팅하기를 한 번 더 눌러 주세요.');return}
  $('sGo').disabled=true;m('열쇠를 확인하고 잠그는 중이에요...');
  try{
   let L;try{L=await lockGet(t)}catch(e){if(e&&e.st===401){m('열쇠가 맞지 않거나 기한이 끝났어요. 열쇠를 다시 확인해 주세요.');return}if(e&&e.st){m('이 열쇠로는 저장소를 볼 수 없어요. room-planner에 Contents 읽기·쓰기 권한으로 만든 열쇠인지 확인해 주세요.');return}throw e}
   const body={message:'비밀번호로 잠근 열쇠 세팅',branch:'main',content:b64e(JSON.stringify(await lockTok(t,p),null,1))};if(L.sha)body.sha=L.sha;
   const r=await fetch(G_LOCK,{method:'PUT',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});
-  if(r.ok){memTok=t;$('sTok').value='';$('sPw').value='';$('sPw2').value='';shortOk=false;m('세팅했어요. 이제 어느 기기에서든 저장을 누르고 이 비밀번호만 넣으면 돼요.');return}
+  if(r.ok){memTok=t;$('sTok').value='';$('sPw').value='';$('sPw2').value='';m('세팅했어요. 이제 어느 기기에서든 저장을 누르고 이 비밀번호만 넣으면 돼요.'+(p.length<12?' 짧은 비밀번호는 풀리기 쉬워요. 나중에 길게 바꿔 두면 더 안전해요.':''));return}
   if(r.status===401)m('열쇠가 맞지 않거나 기한이 끝났어요. 열쇠를 다시 확인해 주세요.');
   else if(r.status===403||r.status===404)m('이 열쇠로는 저장할 수 없어요. room-planner에 Contents 읽기·쓰기 권한으로 만든 열쇠인지 확인해 주세요.');
   else if(r.status===409||r.status===422)m('그사이 비밀번호 세팅이 먼저 바뀌었어요. 한 번 더 눌러 주세요.');
