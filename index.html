@@ -274,11 +274,11 @@ function draw(){
    const tx=(x1+x2)/2,ty=(y1+y2)/2,an='middle';
    h+=`<text x="${tx}" y="${ty}" stroke="#fff" stroke-width="${5/k}" stroke-linejoin="round" paint-order="stroke" text-anchor="${an}" dominant-baseline="middle">${fmtM(parseFloat(l))}</text>`}
   h+=`</g>`;if(grp){dimIn=h;h=o}else h=o+h}}
+ h+=dimIn;
  for(const f of items()){const[a,b,c,d]=fp(f),s=f.id===sel,bad=hitsWall(f)||overl(f);
   const w=c-a,hh=d-b,lab=esc(f.n),sz=`${f.w}×${f.d}`,ov=/테이블/.test(f.n);const raw=String(f.n),em=t=>[...t].reduce((s,ch)=>s+(/[가-힣]/.test(ch)?1:.6),0),wd=raw.trim().split(/\s+/),hf=Math.ceil(raw.length/2),fit=l=>Math.min(fs,w*(ov?.72:.9)/Math.max(2,...l.map(em),em(sz)*.85),hh/((l.length+1)*1.3));let ln=[raw],fz=fit(ln);for(const c of[wd.length>1?wd:null,raw.length>3&&wd.length<2?[raw.slice(0,hf),raw.slice(hf)]:null])if(c&&fit(c)>fz*1.15){ln=c;fz=fit(c)}
   h+=`<g data-id="${f.id}" style="cursor:move">${ov?`<ellipse cx="${f.x}" cy="${f.y}" rx="${w/2}" ry="${hh/2}"`:`<rect x="${a}" y="${b}" width="${w}" height="${hh}" rx="${Math.min(4,w/8)}"`} fill="${CATS[f.c]||CATS.etc}" fill-opacity=".92" stroke="${bad?'#e8553a':s?'#1d2630':'#5c6670'}" stroke-width="${(s?2.5:1.2)*lw}"${bad?` stroke-dasharray="${5/k} ${3/k}"`:''}/>`;
   h+=`<text x="${f.x}" y="${f.y}" font-size="${fz}" text-anchor="middle" fill="#1d2630" pointer-events="none">`+ln.map((t,i)=>`<tspan x="${f.x}" dy="${i?1.15:-.15-(ln.length-1)*.575}em">${esc(t)}</tspan>`).join('')+`<tspan x="${f.x}" dy="1.15em" font-size="${fz*.85}" fill="#4a5560">${sz}</tspan></text></g>`}
- h+=dimIn;
  for(const[x1,y1,x2,y2]of guides)h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e0218a" stroke-width="${lw*1.6}" stroke-dasharray="${6/k} ${3/k}" pointer-events="none"/>`;
  const sf=items().find(f=>f.id===sel);
  if(sf){const ra=roomAt(sf.x,sf.y);if(ra){const r=ra.r,[a,b,c,d]=fp(sf),mx=sf.x,my=sf.y;
