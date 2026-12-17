@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리집 가구 배치</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1ea,#14171b);--panel:light-dark(#ffffff,#1d2228);--ink:light-dark(#1d2630,#e9ecef);--mut:light-dark(#5d6873,#a2acb6);
+--line:light-dark(#d9d4c8,#343c45);--acc:#e8553a;--acc2:light-dark(#1f6f5c,#5cc9a7);--chip:light-dark(#f1ede4,#262c33);--plan:light-dark(#fbfaf7,#222830)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--acc2);color:#fff;padding:12px 16px}
+header h1{margin:0;font-size:22px;line-height:1.15;font-weight:700}
+header p{margin:2px 0 0;font-size:13px;opacity:.9}
+main{display:grid;gap:12px;padding:12px;max-width:1400px;margin:0 auto}
+@media(min-width:980px){main{grid-template-columns:minmax(0,1fr) 360px;align-items:start}#side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+#stage{position:relative;padding:0;overflow:hidden}
+#svg{display:block;width:100%;height:62vh;min-height:340px;touch-action:none;background:var(--plan);user-select:none;-webkit-user-select:none;cursor:grab}
+@media(min-width:980px){#svg{height:calc(100vh - 160px)}}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.top{padding:8px;border-bottom:1px solid var(--line)}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{min-height:40px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:var(--chip);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+button.on{background:var(--acc2);color:#fff;border-color:var(--acc2)}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.dan{color:var(--acc)}
+button.sm{min-height:36px;padding:4px 10px;font-size:14px}
+input,select{min-height:40px;padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:var(--panel);width:100%}
+label{font-size:13px;color:var(--mut);display:grid;gap:2px}
+h2{font-size:16px;margin:0 0 8px}
+#status{position:absolute;left:8px;bottom:8px;right:8px;pointer-events:none;font-size:13px;background:color-mix(in srgb,var(--panel) 88%,transparent);border-radius:8px;padding:4px 8px;width:max-content;max-width:calc(100% - 16px)}
+.grid3{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font-size:14px;min-height:36px;padding:4px 10px}
+.chips b{font-weight:500}.chips small{color:var(--mut);margin-left:4px}
+.cat{font-size:12px;color:var(--mut);margin:8px 0 4px}
+#list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+#list li button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:8px;background:transparent}
+#list li button.sel{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+#list small{color:var(--mut)}
+.warn{color:var(--acc);font-size:13px}
+.note{font-size:13px;color:var(--mut)}
+.note li{margin-bottom:3px}
+textarea{width:100%;min-height:80px;font:13px/1.4 ui-monospace,monospace;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:inherit;padding:6px}
+#side{display:grid;gap:12px}
+.pad{display:grid;grid-template-columns:repeat(3,44px);gap:4px}
+.pad button{padding:0;min-height:44px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#confirm{display:none;gap:6px;align-items:center;flex-wrap:wrap}
+#confirm.show{display:flex}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>우리집 가구 배치</h1>
+<p>직접 잰 치수로 그린 도면이에요. 가구를 끌어 옮기고, 두 번 톡 치면 90° 돌아가요.</p>
+</header>
+<main>
+<section class="card" id="stage">
+<div class="bar top">
+<select id="slot" aria-label="배치안" style="width:auto"><option value="A">배치안 A</option><option value="B">배치안 B</option><option value="C">배치안 C</option></select>
+<select id="focus" aria-label="보기" style="width:auto">
+<option value="all">전체 보기</option><option value="liv">거실·주방</option><option value="b1">침실1</option><option value="b2">침실2</option><option value="alpha">알파룸</option><option value="dress">드레스·파우더</option>
+</select>
+<button id="zin" class="sm" aria-label="확대">+</button><button id="zout" class="sm" aria-label="축소">−</button>
+<button id="snap" class="sm on" aria-pressed="true">자석 5cm</button>
+<button id="dims" class="sm on" aria-pressed="true">치수</button>
+<button id="undo" class="sm">되돌리기</button>
+</div>
+<svg id="svg" xmlns="http://www.w3.org/2000/svg" aria-label="평면도"></svg>
+<div id="status">가구를 고르면 벽까지 남는 거리가 보여요.</div>
+</section>
+
+<aside id="side">
+<section class="card" id="edit">
+<h2 id="selTitle">선택한 가구 없음</h2>
+<div id="selBody" hidden>
+<div class="grid3">
+<label>이름<input id="fName" autocomplete="off"></label>
+<label>가로 cm<input id="fW" type="number" inputmode="numeric" min="5" max="800"></label>
+<label>세로 cm<input id="fD" type="number" inputmode="numeric" min="5" max="800"></label>
+</div>
+<div class="row" style="margin-top:8px;justify-content:space-between">
+<div class="pad">
+<span></span><button id="nu" aria-label="위로">↑</button><span></span>
+<button id="nl" aria-label="왼쪽으로">←</button><button id="rot" aria-label="90도 회전">⟳</button><button id="nr" aria-label="오른쪽으로">→</button>
+<span></span><button id="nd" aria-label="아래로">↓</button><span></span>
+</div>
+<div style="display:grid;gap:6px">
+<button id="dup">복제</button>
+<button id="del" class="dan">삭제</button>
+</div>
+</div>
+<p id="selInfo" class="note" style="margin:8px 0 0"></p>
+</div>
+</section>
+
+<section class="card">
+<h2>가구 추가</h2>
+<div id="presets"></div>
+<div class="cat">직접 입력</div>
+<div class="grid3">
+<label>이름<input id="cName" value="가구" autocomplete="off"></label>
+<label>가로 cm<input id="cW" type="number" inputmode="numeric" value="100"></label>
+<label>세로 cm<input id="cD" type="number" inputmode="numeric" value="50"></label>
+</div>
+<button id="cAdd" class="pri" style="margin-top:8px;width:100%">화면 가운데에 놓기</button>
+<p class="note" style="margin:8px 0 0">기본 크기는 흔한 제품 크기예요. 실제 살 제품 치수로 고쳐서 쓰세요.</p>
+</section>
+
+<section class="card">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">배치된 가구 <span id="cnt"></span></h2>
+<div class="row"><button id="memo" class="sm">메모대로 놓기</button><button id="clear" class="sm dan">모두 지우기</button></div></div>
+<div id="confirm" style="margin-top:8px"><span class="warn">이 배치안의 가구를 모두 지울까요?</span><button id="clearYes" class="sm dan">지우기</button><button id="clearNo" class="sm">취소</button></div>
+<ul id="list" style="margin-top:8px"></ul>
+</section>
+
+<section class="card">
+<h2>저장·옮기기</h2>
+<p class="note" style="margin:0 0 8px">이 기기 브라우저에 자동 저장돼요. 다른 기기로 옮길 땐 복사한 글을 그쪽에 붙여 넣으세요.</p>
+<div class="row"><button id="copy" class="sm">배치 복사</button><button id="load" class="sm">붙여 넣은 배치 불러오기</button><span id="copyMsg" class="note"></span></div>
+<textarea id="paste" aria-label="배치 붙여넣기" placeholder="복사한 배치 글을 여기에 붙여 넣으세요"></textarea>
+</section>
+
+<section class="card note">
+<h2 style="color:var(--ink)">도면 치수 메모</h2>
+<ul style="padding-left:18px;margin:0">
+<li>방 크기는 사진에 적어 주신 숫자 그대로예요. 도면 숫자는 모두 m로 적었어요 (4자리 mm 값은 m로 바꿔 적음, 예: 2250mm → 2.25m). 벽 두께는 0.15m로 그렸어요.</li>
+<li>침실2 2.7×2.94m, 알파룸 2.0m, 거실 3.5m, 침실1 3.4×3.0m, 욕실1 1.5×2.1m, 현관 2.0×1.26m, 다용도실 1.95m, 주방 2.45m, 욕실2 1.5m, 드레스룸 1.7m, 드레스+파우더 2.48m.</li>
+<li>주방: 위 상판 0.69m, 통로 0.975m, 아래 상판 0.6m, 팬트리 벽에서 2.25m + 오른쪽 벽면장 0.7m. 현관 아래 복도 1.18m. 거실 오른쪽 벽 3.45m (글씨가 흐려 3.45로 읽었어요). 팬트리 1.25×0.6m.</li>
+<li>적힌 값이 없어 사진 비율로 그린 곳: 발코니·하향식 피난구 깊이, 욕실2와 드레스룸의 세로, 다용도실 세로, 팬트리 위 수납 공간, 오른쪽 키큰장.</li>
+<li>실제 시공 오차가 있을 수 있으니 큰 가구는 사기 전에 한 번 더 재 보세요.</li>
+</ul>
+</section>
+</aside>
+</main>
+
+<script>
+{
+const T=15;
+const ROOMS=[
+ {id:'b2',name:'침실2',t:'w',r:[[0,527,270,821]]},
+ {id:'alpha',name:'알파룸',t:'w',r:[[283,527,483,821]]},
+ {id:'liv',name:'거실',t:'w',r:[[493,394,843,821]]},
+ {id:'hall',name:'복도',t:'w',r:[[165,394,493,512]]},
+ {id:'b1',name:'침실1',t:'w',r:[[858,394,1198,694]]},
+ {id:'kit',name:'주방/식당',t:'w',r:[[590,0,890,200],[590,200,843,394],[540,172,590,394]],lx:680,ly:290},
+ {id:'util',name:'다용도실',t:'t',r:[[380,0,575,157]]},
+ {id:'ent',name:'현관',t:'s',r:[[165,268,365,394]],lx:288},
+ {id:'pan',name:'팬트리',t:'w',r:[[403,334,528,394]]},
+ {id:'store',name:'수납공간(추정)',t:'f',r:[[380,172,528,311]]},
+ {id:'bath1',name:'욕실1',t:'t',r:[[0,302,150,512]]},
+ {id:'bath2',name:'욕실2',t:'t',r:[[905,148,1008,215],[858,215,1008,374]],ly:300},
+ {id:'dress',name:'드레스룸',t:'w',r:[[1028,146,1198,280]]},
+ {id:'powder',name:'파우더룸',t:'w',r:[[1028,288,1198,394]]},
+ {id:'balc',name:'발코니',t:'t',r:[[868,709,1021,835]]},
+ {id:'esc',name:'하향식 피난구',t:'t',r:[[1036,709,1198,835]]}
+];
+const DOORS=[[150,445,165,505],[190,512,262,527],[390,512,478,527],[843,394,858,476],[575,25,590,140],[1008,300,1028,368],[1035,280,1115,288],[885,694,1005,709],[1021,735,1036,805]];
+const FRONT=[215,253,300,268];
+const WINS=[[45,821,215,836],[310,821,440,836],[530,821,800,836],[430,-15,535,0],[660,-15,780,0],[1065,131,1160,146],[880,835,1010,850]];
+const FIX=[
+ {n:'상판 0.69m',r:[590,0,835,69]},
+ {n:'상판 0.6m',r:[540,166.5,700,226.5]},
+ {n:'벽면장 0.7m',r:[765,69,835,394],v:1},
+ {n:'키큰장',r:[843,0,890,200],v:1},
+ {n:'신발장',r:[165,268,211,394],v:1}
+];
+// dims: [x1,y1,x2,y2,label]
+const DIMS=[
+ [0,880,270,880,'2.7m'],[283,880,483,880,'2.0m'],[493,880,843,880,'3.5m'],[858,880,1198,880,'3.4m'],
+ [380,-55,575,-55,'1.95m'],[590,-55,835,-55,'2.45m'],[858,-55,1008,-55,'1.5m'],[1028,-55,1198,-55,'1.7m'],
+ [0,225,150,225,'1.5m'],[165,225,365,225,'2.0m'],
+ [-55,302,-55,512,'2.1m'],[-55,527,-55,821,'2.94m'],
+ [1255,146,1255,394,'2.48m'],[1255,394,1255,694,'3.0m'],
+ [612,0,612,69,'0.69m'],[612,69,612,166.5,'0.975m'],[612,166.5,612,226.5,'0.6m'],
+ [540,372,765,372,'2.25m'],[765,372,835,372,'0.7m'],
+ [345,268,345,394,'1.26m'],[403,322,528,322,'1.25m'],[391,334,391,394,'0.6m'],[345,394,345,512,'1.18m'],[826,476,826,821,'3.45m']
+];
+const CATS={bed:'#a9c7e4',sofa:'#cdb7ea',table:'#ebc79f',store:'#bddbb3',app:'#f3bab4',etc:'#e7e1a6'};
+const PRESETS=[
+ ['침대',[['싱글',100,200,'bed'],['슈퍼싱글',110,200,'bed'],['퀸 침대',150,200,'bed'],['킹 침대',160,200,'bed']]],
+ ['소파·테이블',[['2인 소파',160,85,'sofa'],['3인 소파',210,90,'sofa'],['4인 소파',260,95,'sofa'],['거실 테이블',100,50,'table'],['4인 식탁',120,80,'table'],['6인 식탁',160,90,'table'],['책상',120,60,'table'],['의자',45,50,'table']]],
+ ['수납',[['옷장',120,60,'store'],['서랍장',80,45,'store'],['책장',80,30,'store'],['TV장',180,40,'store'],['화장대',80,40,'store']]],
+ ['가전',[['양문형 냉장고',91,92,'app'],['김치냉장고',80,75,'app'],['세탁기',70,75,'app'],['건조기',70,75,'app'],['스타일러',45,60,'app'],['공기청정기',35,35,'app']]]
+];
+// memo examples (positions guessed from the annotated photo)
+const MEMO=[
+ {n:'침대 (메모)',w:150,d:200,c:'bed',x:1110,y:520,r:0},
+ {n:'테이블 (메모)',w:120,d:70,c:'table',x:668,y:610,r:90},
+ {n:'책상 (메모)',w:120,d:60,c:'table',x:330,y:690,r:90},
+ {n:'냉장고 (메모)',w:91,d:92,c:'app',x:789,y:345,r:0}
+];
+const BOUND={x:-120,y:-120,w:1440,h:1060};
+const FOCUS={all:BOUND,liv:{x:460,y:-30,w:520,h:880},b1:{x:820,y:120,w:420,h:600},b2:{x:-40,y:280,w:350,h:580},alpha:{x:250,y:480,w:270,h:380},dress:{x:830,y:120,w:400,h:300}};
+
+const svg=document.getElementById('svg');
+const $=i=>document.getElementById(i);
+const N=v=>+(v/100).toFixed(3),M=v=>N(v)+'m';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st={slot:'A',layouts:{A:[],B:[],C:[]},snap:true,dims:true};
+let vb={...BOUND},sel=null,hist=[],uid=1;
+const items=()=>st.layouts[st.slot];
+
+function save(){try{localStorage.setItem('home-planner-v1',JSON.stringify(st))}catch(e){}}
+function push(){hist.push(JSON.stringify(items()));if(hist.length>60)hist.shift()}
+function nid(){return 'f'+Date.now().toString(36)+(uid++)}
+
+function fp(f){const r=f.r%180!==0;const w=r?f.d:f.w,h=r?f.w:f.d;return[f.x-w/2,f.y-h/2,f.x+w/2,f.y+h/2]}
+function inR(x,y,r){return x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3]}
+function roomAt(x,y){for(const rm of ROOMS)for(const r of rm.r)if(inR(x,y,r))return{rm,r};return null}
+function onFloor(x,y){if(roomAt(x,y))return true;for(const d of DOORS)if(inR(x,y,d))return true;return false}
+function hitsWall(f){const[a,b,c,d]=fp(f),e=1;for(let i=0;i<=4;i++)for(let j=0;j<=4;j++){const x=a+e+(c-a-2*e)*i/4,y=b+e+(d-b-2*e)*j/4;if(!onFloor(x,y))return true}return false}
+function overl(f){const A=fp(f);return items().some(g=>{if(g===f)return false;const B=fp(g);return A[0]<B[2]-.5&&A[2]>B[0]+.5&&A[1]<B[3]-.5&&A[3]>B[1]+.5})}
+function ppc(){return Math.min(svg.clientWidth/vb.w,svg.clientHeight/vb.h)||1}
+
+function rectEl(r,cls,extra=''){return`<rect x="${r[0]}" y="${r[1]}" width="${r[2]-r[0]}" height="${r[3]-r[1]}" ${cls} ${extra}/>`}
+function draw(){
+ const k=ppc(),fs=12/k,lw=1/k;
+ const FL={w:'#ead9bb',t:'#d6dadd',s:'#dcd7cf',f:'#8b8e92'};
+ let h=`<defs><pattern id="wd" width="40" height="12" patternUnits="userSpaceOnUse"><rect width="40" height="12" fill="#ead9bb"/><line x1="0" y1="11.5" x2="40" y2="11.5" stroke="#d9c49f" stroke-width="1"/></pattern><pattern id="tl" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#d6dadd"/><path d="M30 0V30H0" fill="none" stroke="#c2c7cb" stroke-width="1"/></pattern></defs>`;
+ h+=`<g fill="#2d2f33">`;for(const rm of ROOMS)for(const r of rm.r)h+=rectEl([r[0]-T,r[1]-T,r[2]+T,r[3]+T],'');h+=`</g>`;
+ for(const rm of ROOMS){const f=rm.t==='w'?'url(#wd)':rm.t==='t'?'url(#tl)':FL[rm.t];for(const r of rm.r)h+=rectEl(r,`fill="${f}"`,`data-room="${rm.id}"`)}
+ for(const d of DOORS)h+=rectEl(d,'fill="#ead9bb"');
+ h+=rectEl(FRONT,'fill="#f6f3ec"')+`<text x="${(FRONT[0]+FRONT[2])/2}" y="${FRONT[1]-5}" font-size="${fs*.9}" text-anchor="middle" fill="#6b6f74">현관문</text>`;
+ for(const w of WINS)h+=rectEl(w,'fill="#bfe0f2" stroke="#6aa9cc"',`stroke-width="${lw}"`);
+ for(const x of FIX){const r=x.r,cx=(r[0]+r[2])/2,cy=(r[1]+r[3])/2;h+=rectEl(r,'fill="#f7f5f0" stroke="#a9a59c"',`stroke-width="${lw}"`)+`<text x="${cx}" y="${cy}" font-size="${fs*.8}" fill="#7a766d" text-anchor="middle" dominant-baseline="middle"${x.v?` transform="rotate(-90 ${cx} ${cy})"`:''}>${x.n}</text>`}
+ for(const rm of ROOMS){const r=rm.r[0],cx=rm.lx??(r[0]+r[2])/2,cy=rm.ly??(r[1]+r[3])/2;const dark=rm.t==='f';
+  h+=`<text x="${cx}" y="${cy}" font-size="${fs*(rm.id==='store'?.8:1.05)}" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="${dark?'#fff':'#4a3f30'}" opacity=".85" pointer-events="none">${rm.name}</text>`}
+ if(st.dims){const inn=d=>d[0]>=0&&d[0]<=1198&&d[1]>=0&&d[1]<=835;
+  for(const grp of[0,1]){h+=grp?`<g stroke="#8b938f" stroke-width="${lw*.7}" fill="#8b938f" font-size="${fs*.62}" opacity=".75">`:`<g stroke="#1f6f5c" stroke-width="${lw*1.2}" fill="#1f6f5c" font-size="${fs*.85}">`;
+  for(const[x1,y1,x2,y2,l]of DIMS.filter(d=>inn(d)===!!grp)){const hz=y1===y2,t=(grp?3:6)/k;
+   h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`+(hz?`<line x1="${x1}" y1="${y1-t}" x2="${x1}" y2="${y1+t}"/><line x1="${x2}" y1="${y2-t}" x2="${x2}" y2="${y2+t}"/>`:`<line x1="${x1-t}" y1="${y1}" x2="${x1+t}" y2="${y1}"/><line x1="${x2-t}" y1="${y2}" x2="${x2+t}" y2="${y2}"/>`);
+   const cx=(x1+x2)/2,cy=(y1+y2)/2;
+   h+=`<text x="${cx}" y="${cy}" stroke="#fbfaf7" stroke-width="${(grp?1.5:3)/k}" paint-order="stroke" text-anchor="middle" dominant-baseline="middle"${hz?'':` transform="rotate(-90 ${cx} ${cy})"`}>${l}</text>`}
+  h+=`</g>`}}
+ for(const f of items()){const[a,b,c,d]=fp(f),s=f.id===sel,bad=hitsWall(f)||overl(f);
+  const w=c-a,hh=d-b,lab=esc(f.n),sz=`${f.w}×${f.d}`,ov=/테이블/.test(f.n);const fz=Math.min(fs,w/Math.max(4,lab.length)*1.6,hh/3);
+  h+=`<g data-id="${f.id}" style="cursor:move">${ov?`<ellipse cx="${f.x}" cy="${f.y}" rx="${w/2}" ry="${hh/2}"`:`<rect x="${a}" y="${b}" width="${w}" height="${hh}" rx="${Math.min(4,w/8)}"`} fill="${CATS[f.c]||CATS.etc}" fill-opacity=".92" stroke="${bad?'#e8553a':s?'#1d2630':'#5c6670'}" stroke-width="${(s?2.5:1.2)*lw}"${bad?` stroke-dasharray="${5/k} ${3/k}"`:''}/>`;
+  const vert=hh>w*1.4&&w<fz*6;
+  h+=`<text x="${f.x}" y="${f.y}" font-size="${fz}" text-anchor="middle" fill="#1d2630" pointer-events="none"${vert?` transform="rotate(-90 ${f.x} ${f.y})"`:''}><tspan x="${f.x}" dy="-.15em">${lab}</tspan><tspan x="${f.x}" dy="1.15em" font-size="${fz*.85}" fill="#4a5560">${sz}</tspan></text></g>`}
+ const sf=items().find(f=>f.id===sel);
+ if(sf){const ra=roomAt(sf.x,sf.y);if(ra){const r=ra.r,[a,b,c,d]=fp(sf),mx=sf.x,my=sf.y;
+  const segs=[[r[0],my,a,my,a-r[0]],[c,my,r[2],my,r[2]-c],[mx,r[1],mx,b,b-r[1]],[mx,d,mx,r[3],r[3]-d]];
+  h+=`<g stroke="#e8553a" stroke-width="${lw*1.3}" stroke-dasharray="${4/k} ${3/k}" fill="#e8553a" font-size="${fs*.9}" font-weight="700" pointer-events="none">`;
+  for(const[x1,y1,x2,y2,v]of segs){if(Math.abs(v)<1)continue;const cx=(x1+x2)/2,cy=(y1+y2)/2;
+   h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><text x="${cx}" y="${cy}" stroke="#fff" stroke-width="${3/k}" stroke-dasharray="none" paint-order="stroke" text-anchor="middle" dominant-baseline="middle">${M(Math.round(v))}</text>`}
+  h+=`</g>`}}
+ svg.innerHTML=h;
+ svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+}
+function panel(){
+ const f=items().find(x=>x.id===sel);
+ $('selBody').hidden=!f;
+ $('selTitle').textContent=f?'선택: '+f.n:'선택한 가구 없음';
+ if(f){if(document.activeElement!==$('fName'))$('fName').value=f.n;if(document.activeElement!==$('fW'))$('fW').value=f.w;if(document.activeElement!==$('fD'))$('fD').value=f.d;
+  const ra=roomAt(f.x,f.y),msg=[];msg.push(ra?ra.rm.name+'에 있어요.':'방 밖에 있어요.');if(hitsWall(f))msg.push('벽이나 방 밖에 걸려 있어요.');if(overl(f))msg.push('다른 가구와 겹쳐요.');
+  $('selInfo').innerHTML=msg.map((m,i)=>i?`<span class="warn">${esc(m)}</span>`:esc(m)).join(' ')+' 빨간 점선 숫자는 벽까지 남는 거리(m)예요. 가구 크기는 cm예요.'}
+ const L=items();$('cnt').textContent=L.length?`(${L.length})`:'';
+ $('list').innerHTML=L.length?L.map(f=>{const ra=roomAt(f.x,f.y);return`<li><button data-sel="${f.id}" class="${f.id===sel?'sel':''}"><span>${esc(f.n)} <small>${f.w}×${f.d}</small></span><small>${ra?esc(ra.rm.name):'방 밖'}${hitsWall(f)||overl(f)?' · 확인 필요':''}</small></button></li>`}).join(''):'<li class="note">아직 놓은 가구가 없어요. 위에서 골라 추가해 보세요.</li>';
+ $('snap').classList.toggle('on',st.snap);$('snap').setAttribute('aria-pressed',st.snap);
+ $('dims').classList.toggle('on',st.dims);$('dims').setAttribute('aria-pressed',st.dims);
+ $('slot').value=st.slot;
+}
+function render(){draw();panel();save()}
+
+function toSvg(cx,cy){const m=svg.getScreenCTM();if(!m)return{x:0,y:0};const p=new DOMPoint(cx,cy).matrixTransform(m.inverse());return{x:p.x,y:p.y}}
+function zoomAt(cx,cy,f){const p=toSvg(cx,cy);const nw=Math.min(3000,Math.max(140,vb.w/f));const s=nw/vb.w;vb.x=p.x-(p.x-vb.x)*s;vb.y=p.y-(p.y-vb.y)*s;vb.w=nw;vb.h=vb.h*s;draw()}
+function fit(r){const W=svg.clientWidth||1,H=svg.clientHeight||1,a=W/H;let w=r.w,h=r.h;if(w/h<a)w=h*a;else h=w/a;vb={x:r.x-(w-r.w)/2,y:r.y-(h-r.h)/2,w,h};draw()}
+const sn=v=>st.snap?Math.round(v/5)*5:Math.round(v);
+
+const ptrs=new Map();let drag=null,pinch=null,lastTap={id:null,t:0};
+svg.addEventListener('pointerdown',e=>{
+ svg.setPointerCapture(e.pointerId);
+ ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(ptrs.size===2){if(drag&&drag.moved){/*keep*/}drag=null;const[p1,p2]=[...ptrs.values()];pinch={d:Math.hypot(p1.x-p2.x,p1.y-p2.y),mx:(p1.x+p2.x)/2,my:(p1.y+p2.y)/2};return}
+ const g=e.target.closest('[data-id]');
+ if(g){const f=items().find(x=>x.id===g.dataset.id);if(!f)return;const p=toSvg(e.clientX,e.clientY);
+  const now=Date.now();if(lastTap.id===f.id&&now-lastTap.t<350){push();f.r=(f.r+90)%360;lastTap={id:null,t:0};sel=f.id;render();return}
+  lastTap={id:f.id,t:now};sel=f.id;drag={f,ox:p.x-f.x,oy:p.y-f.y,moved:false,start:JSON.stringify(items())};render();return}
+ drag={pan:true,cx:e.clientX,cy:e.clientY,moved:false};
+});
+svg.addEventListener('pointermove',e=>{
+ if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinch&&ptrs.size>=2){const[p1,p2]=[...ptrs.values()];const d=Math.hypot(p1.x-p2.x,p1.y-p2.y),mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2;const k=ppc();vb.x-=(mx-pinch.mx)/k;vb.y-=(my-pinch.my)/k;pinch.mx=mx;pinch.my=my;if(pinch.d>0)zoomAt(mx,my,d/pinch.d);pinch.d=d;return}
+ if(!drag)return;
+ if(drag.pan){const dx=e.clientX-drag.cx,dy=e.clientY-drag.cy;if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;const k=ppc();vb.x-=dx/k;vb.y-=dy/k;drag.cx=e.clientX;drag.cy=e.clientY;draw();return}
+ const p=toSvg(e.clientX,e.clientY),f=drag.f,nx=sn(p.x-drag.ox),ny=sn(p.y-drag.oy);
+ if(nx!==f.x||ny!==f.y){f.x=nx;f.y=ny;drag.moved=true;draw();$('status').textContent=`${f.n} 옮기는 중`}
+});
+function up(e){
+ ptrs.delete(e.pointerId);
+ if(pinch){if(ptrs.size<2)pinch=null;drag=null;return}
+ if(!drag)return;
+ if(drag.pan&&!drag.moved){const p=toSvg(e.clientX,e.clientY),ra=roomAt(p.x,p.y);sel=null;$('status').textContent=ra?`${ra.rm.name} · 이 부분 ${N(ra.r[2]-ra.r[0])}×${M(ra.r[3]-ra.r[1])}`:'가구를 고르면 벽까지 남는 거리가 보여요.';render()}
+ else if(drag.f&&drag.moved){hist.push(drag.start);const f=drag.f;$('status').textContent=hitsWall(f)?`${f.n}: 벽이나 방 밖에 걸려 있어요`:overl(f)?`${f.n}: 다른 가구와 겹쳐요`:`${f.n} 놓았어요`;render()}
+ drag=null;
+}
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY<0?1.15:1/1.15)},{passive:false});
+
+function center(){return{x:sn(vb.x+vb.w/2),y:sn(vb.y+vb.h/2)}}
+function add(n,w,d,c){push();let{x,y}=center();if(!roomAt(x,y)){x=668;y=600}const f={id:nid(),n,w:+w,d:+d,c,x,y,r:0};items().push(f);sel=f.id;$('status').textContent=`${n}을(를) 놓았어요. 끌어서 옮겨 보세요.`;render()}
+$('presets').innerHTML=PRESETS.map(([g,a])=>`<div class="cat">${g}</div><div class="chips">`+a.map(([n,w,d,c],i)=>`<button data-p="${esc(n)}|${w}|${d}|${c}"><b>${n}</b><small>${w}×${d}</small></button>`).join('')+`</div>`).join('');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const[n,w,d,c]=b.dataset.p.split('|');add(n,w,d,c)});
+$('cAdd').onclick=()=>{const w=Math.max(5,Math.min(800,+$('cW').value||0)),d=Math.max(5,Math.min(800,+$('cD').value||0));if(!w||!d)return;add(($('cName').value||'가구').slice(0,30),w,d,'etc')};
+const cur=()=>items().find(x=>x.id===sel);
+const mv=(dx,dy)=>{const f=cur();if(!f)return;push();const s=st.snap?5:1;f.x+=dx*s;f.y+=dy*s;render()};
+$('nu').onclick=()=>mv(0,-1);$('nd').onclick=()=>mv(0,1);$('nl').onclick=()=>mv(-1,0);$('nr').onclick=()=>mv(1,0);
+$('rot').onclick=()=>{const f=cur();if(!f)return;push();f.r=(f.r+90)%360;render()};
+$('dup').onclick=()=>{const f=cur();if(!f)return;push();const g={...f,id:nid(),x:f.x+20,y:f.y+20};items().push(g);sel=g.id;render()};
+$('del').onclick=()=>{const L=items(),i=L.findIndex(x=>x.id===sel);if(i<0)return;push();L.splice(i,1);sel=null;render()};
+$('fName').addEventListener('input',e=>{const f=cur();if(!f)return;f.n=e.target.value.slice(0,30);render()});
+for(const k of['fW','fD'])$(k).addEventListener('change',e=>{const f=cur();if(!f)return;const v=Math.round(+e.target.value);if(!(v>=5&&v<=800)){panel();return}push();f[k==='fW'?'w':'d']=v;render()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-sel]');if(!b)return;sel=b.dataset.sel;const f=cur();if(f){const k=Math.min(vb.w,700);if(f.x<vb.x||f.x>vb.x+vb.w||f.y<vb.y||f.y>vb.y+vb.h){vb.x=f.x-vb.w/2;vb.y=f.y-vb.h/2}}render()});
+$('undo').onclick=()=>{const s=hist.pop();if(!s)return;st.layouts[st.slot]=JSON.parse(s);sel=null;render()};
+$('snap').onclick=()=>{st.snap=!st.snap;render()};
+$('dims').onclick=()=>{st.dims=!st.dims;render()};
+$('zin').onclick=()=>{const b=svg.getBoundingClientRect();zoomAt(b.left+b.width/2,b.top+b.height/2,1.3)};
+$('zout').onclick=()=>{const b=svg.getBoundingClientRect();zoomAt(b.left+b.width/2,b.top+b.height/2,1/1.3)};
+$('focus').onchange=e=>fit(FOCUS[e.target.value]||BOUND);
+$('slot').onchange=e=>{st.slot=e.target.value;sel=null;hist=[];render()};
+$('memo').onclick=()=>{push();for(const m of MEMO)items().push({id:nid(),n:m.n,w:m.w,d:m.d,c:m.c,x:m.x,y:m.y,r:m.r});$('status').textContent='첫 사진 메모를 보고 위치를 짐작해 놓았어요.';render()};
+$('clear').onclick=()=>$('confirm').classList.add('show');
+$('clearNo').onclick=()=>$('confirm').classList.remove('show');
+$('clearYes').onclick=()=>{push();st.layouts[st.slot]=[];sel=null;$('confirm').classList.remove('show');render()};
+$('copy').onclick=()=>{const t=JSON.stringify({v:1,items:items()});$('paste').value=t;navigator.clipboard?.writeText(t).then(()=>{$('copyMsg').textContent='복사했어요.'},()=>{$('copyMsg').textContent='아래 칸의 글을 직접 복사하세요.'})??($('copyMsg').textContent='아래 칸의 글을 직접 복사하세요.')};
+$('load').onclick=()=>{try{const o=JSON.parse($('paste').value);const L=(o.items||o).filter(f=>f&&isFinite(f.x)&&isFinite(f.y)&&isFinite(f.w)&&isFinite(f.d)).map(f=>({id:nid(),n:String(f.n||'가구').slice(0,30),w:+f.w,d:+f.d,c:CATS[f.c]?f.c:'etc',x:+f.x,y:+f.y,r:[0,90,180,270].includes(+f.r)?+f.r:0}));push();st.layouts[st.slot]=L;sel=null;$('copyMsg').textContent=`${L.length}개를 불러왔어요.`;render()}catch(err){$('copyMsg').textContent='배치 글을 읽지 못했어요.'}};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;const f=cur();if(!f)return;const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(m){e.preventDefault();mv(...m)}else if(e.key==='r'||e.key==='R'){$('rot').click()}else if(e.key==='Delete'||e.key==='Backspace'){$('del').click()}});
+new ResizeObserver(()=>draw()).observe(svg);
+
+function start(d){
+ let s=d&&d.layouts?d:null;
+ if(!s){try{s=JSON.parse(localStorage.getItem('home-planner-v1')||'null')}catch(e){}}
+ if(s&&s.layouts){st={slot:s.slot||'A',layouts:{A:s.layouts.A||[],B:s.layouts.B||[],C:s.layouts.C||[]},snap:s.snap!==false,dims:s.dims!==false}}
+ else{for(const m of MEMO)st.layouts.A.push({id:nid(),n:m.n,w:m.w,d:m.d,c:m.c,x:m.x,y:m.y,r:m.r})}
+ fit(BOUND);render();
+}
+start(null);
+}
+</script>
+</body>
+</html>
