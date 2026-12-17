@@ -65,6 +65,8 @@ h2{font-size:16px;font-weight:700;margin:0 0 12px;letter-spacing:-.02em}
 #share .box[hidden]{display:none}
 #share .box input{background:var(--panel)}
 #gMsg{margin:8px 0 0;min-height:1.2em}
+#gSetup{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+#gSetup summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--mut);min-height:36px;display:flex;align-items:center}
 #list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 #list li button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:8px;background:var(--soft);border-color:transparent;font-weight:500}
 #list li button.sel{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,var(--panel))}
@@ -138,19 +140,35 @@ textarea{width:100%;min-height:84px;margin-top:8px;font:13px/1.45 ui-monospace,m
 <aside id="side">
 <section class="card" id="share">
 <h2>두 사람 같이 보기</h2>
-<p class="note" style="margin:0 0 10px">어느 기기에서 열어도 마지막으로 같이 저장한 배치가 보여요. 같이 저장하면 배치안 A·B·C가 모두 올라가요.</p>
-<div class="row"><button id="gSave" class="pri sm">같이 저장</button><button id="gLoad" class="sm">같이 저장한 배치 불러오기</button></div>
+<p class="note" style="margin:0 0 10px">어느 기기에서 열어도 마지막으로 같이 저장한 배치가 보여요. 저장을 누르면 배치안 A·B·C가 모두 올라가요.</p>
+<div class="row"><button id="gSave" class="pri sm">저장</button><button id="gLoad" class="sm">같이 저장한 배치 불러오기</button></div>
 <p id="gMsg" class="note"></p>
 <div id="gKeyBox" class="box" hidden>
 <label>열쇠(GitHub 토큰)<input id="gKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_로 시작하는 글자"></label>
 <div class="row"><button id="gKeyOk" class="pri sm">열쇠 넣고 저장</button><button id="gKeyNo" class="sm">취소</button></div>
 <p class="note" style="margin:0">열쇠는 이 기기 브라우저에만 보관돼요. 다른 곳에는 올라가지 않아요.</p>
 </div>
+<div id="gPwBox" class="box" hidden>
+<label>비밀번호<input id="gPw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<div class="row"><button id="gPwOk" class="pri sm">확인하고 저장</button><button id="gPwNo" class="sm">취소</button></div>
+<p class="note" style="margin:0">이 창을 닫기 전까지는 다시 묻지 않아요.</p>
+</div>
 <div id="gAsk" class="box" hidden>
 <span id="gAskTxt" class="warn"></span>
 <div class="row" id="gAskBtns"></div>
 </div>
 <div class="row" id="gKeyRow" style="margin-top:8px" hidden><span class="note">이 기기에 열쇠가 있어요.</span><button id="gKeyDel" class="sm dan">이 기기 열쇠 지우기</button></div>
+<details id="gSetup">
+<summary>비밀번호 세팅</summary>
+<p class="note" style="margin:4px 0 10px">처음 한 번, 또는 비밀번호나 열쇠를 바꿀 때만 해요. 열쇠는 비밀번호로 잠가서 저장소에 올라가고, 그다음부터는 두 분 다 비밀번호만 치면 저장할 수 있어요.</p>
+<div style="display:grid;gap:8px">
+<label>열쇠(GitHub 토큰)<input id="sTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_로 시작하는 글자"></label>
+<label>새 비밀번호 (12자 이상, 15자 이상 권장)<input id="sPw" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></label>
+<label>새 비밀번호 한 번 더<input id="sPw2" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></label>
+<button id="sGo" class="pri sm">세팅하기</button>
+<p id="sMsg" class="note" style="margin:0"></p>
+</div>
+</details>
 </section>
 <section class="card" id="edit">
 <h2 id="selTitle">선택한 가구 없음</h2>
@@ -438,6 +456,7 @@ function addChair(L){if(L.some(f=>f.n==='의자'))return;const k=L.find(f=>f.n==
 // ---- 두 사람 같이 보기: 저장소의 my/layout.json을 읽고 씀 ----
 const G_API='https://api.github.com/repos/junsy7/room-planner/contents/my/layout.json',G_KEY='home-planner-my-gkey';
 const gKey=()=>{try{return localStorage.getItem(G_KEY)||''}catch(e){return''}};
+let memTok='';const G_LOCK='https://api.github.com/repos/junsy7/room-planner/contents/my/key.json';const tok=()=>memTok||gKey();
 const gMsg=t=>{$('gMsg').textContent=t};
 const clean=L=>(Array.isArray(L)?L:[]).filter(f=>f&&isFinite(f.x)&&isFinite(f.y)&&isFinite(f.w)&&isFinite(f.d)).map(f=>({n:String(f.n||'가구').slice(0,30),w:+f.w,d:+f.d,c:CATS[f.c]?f.c:'etc',x:+f.x,y:+f.y,r:[0,90,180,270].includes(+f.r)?+f.r:0}));
 const gSig=()=>JSON.stringify(['A','B','C'].map(k=>clean(st.layouts[k])));
@@ -446,7 +465,7 @@ function gAsk(txt,btns){$('gAskTxt').textContent=txt;const r=$('gAskBtns');r.tex
 const b64d=c=>new TextDecoder().decode(Uint8Array.from(atob(c.replace(/\s/g,'')),ch=>ch.charCodeAt(0)));
 const b64e=t=>{const u=new TextEncoder().encode(t);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
 async function gGet(){
- const h={Accept:'application/vnd.github+json'},k=gKey();if(k)h.Authorization='Bearer '+k;
+ const h={Accept:'application/vnd.github+json'},k=tok();if(k)h.Authorization='Bearer '+k;
  let r=await fetch(G_API+'?ref=main&_='+Date.now(),{headers:h,cache:'no-store'});
  if(r.status===401&&k)r=await fetch(G_API+'?ref=main&_='+Date.now(),{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
  if(r.status===404)return{none:true};
@@ -460,12 +479,13 @@ async function gPull(manual){
  let g;try{g=await gGet()}catch(e){gMsg(manual?'같이 저장한 배치를 읽지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.':'같이 저장한 배치를 읽지 못해서 이 기기 배치를 보여 드려요.');return}
  if(g.none||!g.d){if(manual)gMsg('아직 같이 저장한 배치가 없어요.');return}
  const d=g.d;
- if(!manual&&d.t===st.gt){if(gDirty())gMsg('같이 저장한 뒤 이 기기에서 고친 게 있어요. 같이 저장을 눌러야 상대도 볼 수 있어요.');return}
+ if(!manual&&d.t===st.gt){if(gDirty())gMsg('같이 저장한 뒤 이 기기에서 고친 게 있어요. 저장을 눌러야 상대도 볼 수 있어요.');return}
  if(gDirty())gAsk(manual?'불러오면 이 기기에서 같이 저장하지 않고 고친 내용이 사라져요.':`같이 저장한 새 배치(${hm(d.t)})가 있어요. 불러오면 이 기기에서 같이 저장하지 않고 고친 내용이 사라져요.`,[['새 배치 불러오기','pri',()=>gApply(d)],['이 기기 배치 그대로 두기','',()=>gMsg('이 기기 배치를 그대로 뒀어요.')]]);
  else gApply(d);
 }
 async function gPush(force){
- const k=gKey();if(!k){$('gKeyBox').hidden=false;$('gKey').focus();gMsg('처음 한 번 열쇠를 넣어 주세요.');return}
+ const k=tok();if(!k){let L=null;try{L=await lockGet()}catch(e){gMsg('비밀번호 정보를 읽지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');return}
+  if(L&&L.d){$('gPwBox').hidden=false;$('gPw').focus();gMsg('비밀번호를 넣어 주세요.')}else{gMsg('아직 비밀번호 세팅이 안 돼 있어요. 아래 "비밀번호 세팅"에서 열쇠와 비밀번호를 먼저 넣어 주세요.');$('gSetup').open=true}return}
  $('gSave').disabled=true;gMsg('같이 저장하는 중이에요...');
  try{
   let g;try{g=await gGet()}catch(e){g=null;if(e&&e.st)throw e;throw{net:1}}
@@ -477,13 +497,47 @@ async function gPush(force){
   throw{st:r.status};
  }catch(e){
   const c=e&&e.st;
-  if(c===401){try{localStorage.removeItem(G_KEY)}catch(_){}gKeyUI();$('gKeyBox').hidden=false;gMsg('열쇠가 맞지 않거나 기한이 끝났어요. 새 열쇠를 넣어 주세요.')}
+  if(c===401&&memTok){memTok='';gMsg('잠가 둔 열쇠의 기한이 끝났거나 지워졌어요. GitHub에서 새 열쇠를 만들어 아래 "비밀번호 세팅"에서 다시 세팅해 주세요.');$('gSetup').open=true}
+  else if(c===401){try{localStorage.removeItem(G_KEY)}catch(_){}gKeyUI();$('gKeyBox').hidden=false;gMsg('열쇠가 맞지 않거나 기한이 끝났어요. 새 열쇠를 넣어 주세요.')}
   else if(c===403||c===404)gMsg('이 열쇠로는 저장할 수 없어요. room-planner 저장소에 Contents 읽기·쓰기 권한으로 만든 열쇠인지 확인해 주세요.');
   else if(c===409||c===422)gAsk('그사이 다른 분이 먼저 저장했어요.',[['최신 배치 불러오기','pri',()=>gPull(true)],['다시 같이 저장','',()=>gPush(false)]]);
   else if(e&&e.net||e instanceof TypeError)gMsg('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
   else gMsg('저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.');
  }finally{$('gSave').disabled=false}
 }
+
+// ---- 비밀번호로 잠근 열쇠: my/key.json에는 잠긴 값만, 풀린 열쇠는 이 창 메모리에만 ----
+const ITER=600000,te={encode:x=>new TextEncoder().encode(x)},td={decode:x=>new TextDecoder().decode(x)};
+const u8b64=u=>{let s='';for(const x of u)s+=String.fromCharCode(x);return btoa(s)};
+const b64u8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+async function aesKey(pw,salt,iter){const base=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function lockTok(t,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await aesKey(pw,salt,ITER),te.encode(t)));return{v:1,kdf:'PBKDF2-SHA256',iter:ITER,alg:'AES-GCM',salt:u8b64(salt),iv:u8b64(iv),ct:u8b64(ct)}}
+async function unlockTok(L,pw){const k=await aesKey(pw,b64u8(L.salt),L.iter||ITER);return td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64u8(L.iv)},k,b64u8(L.ct)))}
+async function lockGet(auth){const h={Accept:'application/vnd.github+json'};if(auth)h.Authorization='Bearer '+auth;const r=await fetch(G_LOCK+'?ref=main&_='+Date.now(),{headers:h,cache:'no-store'});if(r.status===404)return{none:true};if(!r.ok)throw{st:r.status};const j=await r.json();let d=null;try{d=JSON.parse(b64d(j.content||''));if(!d.ct||!d.salt||!d.iv)d=null}catch(e){}return{sha:j.sha,d}}
+$('gPwOk').onclick=async()=>{const pw=$('gPw').value;if(!pw){gMsg('비밀번호 칸이 비어 있어요.');return}
+ $('gPwOk').disabled=true;gMsg('비밀번호를 확인하는 중이에요...');
+ try{const L=await lockGet();if(!L.d){gMsg('아직 비밀번호 세팅이 안 돼 있어요.');return}
+  let t;try{t=await unlockTok(L.d,pw)}catch(e){$('gPw').value='';gMsg('비밀번호가 맞지 않아요.');return}
+  memTok=t;$('gPw').value='';$('gPwBox').hidden=true;gPush(false);
+ }catch(e){gMsg(e&&e.st?'비밀번호 정보를 읽지 못했어요. 잠시 뒤 다시 눌러 주세요.':'비밀번호 정보를 읽지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.')}finally{$('gPwOk').disabled=false}};
+$('gPwNo').onclick=()=>{$('gPw').value='';$('gPwBox').hidden=true;gMsg('')};
+let shortOk=false;
+$('sGo').onclick=async()=>{const m=t=>{$('sMsg').textContent=t},t=$('sTok').value.trim(),p=$('sPw').value,p2=$('sPw2').value;
+ if(!t){m('열쇠 칸이 비어 있어요. 열쇠 없이는 세팅할 수 없어요.');return}
+ if(p.length<12){m('비밀번호는 12자 이상이어야 해요.');shortOk=false;return}
+ if(p!==p2){m('두 비밀번호가 서로 달라요. 다시 넣어 주세요.');return}
+ if(p.length<15&&!shortOk){shortOk=true;m('15자 이상이면 더 안전해요. 이대로 쓰려면 세팅하기를 한 번 더 눌러 주세요.');return}
+ $('sGo').disabled=true;m('열쇠를 확인하고 잠그는 중이에요...');
+ try{
+  let L;try{L=await lockGet(t)}catch(e){if(e&&e.st===401){m('열쇠가 맞지 않거나 기한이 끝났어요. 열쇠를 다시 확인해 주세요.');return}if(e&&e.st){m('이 열쇠로는 저장소를 볼 수 없어요. room-planner에 Contents 읽기·쓰기 권한으로 만든 열쇠인지 확인해 주세요.');return}throw e}
+  const body={message:'비밀번호로 잠근 열쇠 세팅',branch:'main',content:b64e(JSON.stringify(await lockTok(t,p),null,1))};if(L.sha)body.sha=L.sha;
+  const r=await fetch(G_LOCK,{method:'PUT',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(r.ok){memTok=t;$('sTok').value='';$('sPw').value='';$('sPw2').value='';shortOk=false;m('세팅했어요. 이제 어느 기기에서든 저장을 누르고 이 비밀번호만 넣으면 돼요.');return}
+  if(r.status===401)m('열쇠가 맞지 않거나 기한이 끝났어요. 열쇠를 다시 확인해 주세요.');
+  else if(r.status===403||r.status===404)m('이 열쇠로는 저장할 수 없어요. room-planner에 Contents 읽기·쓰기 권한으로 만든 열쇠인지 확인해 주세요.');
+  else if(r.status===409||r.status===422)m('그사이 다른 분이 먼저 세팅했어요. 한 번 더 눌러 주세요.');
+  else m('세팅하지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+ }catch(e){m(e instanceof DOMException?'이 브라우저에서는 비밀번호 세팅을 쓸 수 없어요.':'세팅하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.')}finally{$('sGo').disabled=false}};
 $('gSave').onclick=()=>gPush(false);
 $('gLoad').onclick=()=>gPull(true);
 $('gKeyOk').onclick=()=>{const v=$('gKey').value.trim();if(!v){gMsg('열쇠 칸이 비어 있어요.');return}try{localStorage.setItem(G_KEY,v)}catch(e){gMsg('이 기기에 열쇠를 보관하지 못했어요.');return}$('gKey').value='';$('gKeyBox').hidden=true;gKeyUI();gPush(false)};
