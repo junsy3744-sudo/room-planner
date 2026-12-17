@@ -220,10 +220,10 @@ const PRESETS=[
 ];
 // memo examples (positions guessed from the annotated photo)
 const MEMO=[
- {n:'침대 (메모)',w:150,d:200,c:'bed',x:1110,y:520,r:0},
- {n:'테이블 (메모)',w:120,d:70,c:'table',x:668,y:610,r:90},
- {n:'책상 (메모)',w:120,d:60,c:'table',x:330,y:690,r:90},
- {n:'냉장고 (메모)',w:91,d:92,c:'app',x:789,y:345,r:0}
+ {n:'침대',w:150,d:200,c:'bed',x:1110,y:520,r:0},
+ {n:'테이블',w:120,d:70,c:'table',x:668,y:610,r:90},
+ {n:'책상',w:120,d:60,c:'table',x:330,y:690,r:90},
+ {n:'냉장고',w:91,d:92,c:'app',x:789,y:345,r:0}
 ];
 const BOUND={x:-120,y:-120,w:1440,h:1060};
 const FOCUS={all:BOUND,liv:{x:460,y:-30,w:520,h:880},b1:{x:820,y:120,w:420,h:600},b2:{x:-40,y:280,w:350,h:580},alpha:{x:250,y:480,w:270,h:380},dress:{x:830,y:120,w:400,h:300}};
@@ -373,7 +373,7 @@ new ResizeObserver(()=>draw()).observe(svg);
 function start(d){
  let s=d&&d.layouts?d:null;
  if(!s){try{s=JSON.parse(localStorage.getItem('home-planner-v1')||'null')}catch(e){}}
- if(s&&s.layouts){st={slot:s.slot||'A',layouts:{A:s.layouts.A||[],B:s.layouts.B||[],C:s.layouts.C||[]},snap:s.snap!==false,dims:s.dims!==false}}
+ if(s&&s.layouts){st={slot:s.slot||'A',layouts:{A:s.layouts.A||[],B:s.layouts.B||[],C:s.layouts.C||[]},snap:s.snap!==false,dims:s.dims!==false};for(const L of Object.values(st.layouts))for(const f of L)if(typeof f.n==='string')f.n=f.n.replace(/\s*\(메모\)/g,'')}
  else{for(const m of MEMO)st.layouts.A.push({id:nid(),n:m.n,w:m.w,d:m.d,c:m.c,x:m.x,y:m.y,r:m.r})}
  fit(BOUND);render();
 }
