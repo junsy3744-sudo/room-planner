@@ -181,7 +181,7 @@ const ROOMS=[
  {id:'b1',name:'침실1',t:'w',r:[[858,394,1198,694]]},
  {id:'kit',name:'주방/식당',t:'w',r:[[590,0,843,200],[590,200,843,394],[540,172,590,394]],lx:680,ly:290},
  {id:'util',name:'다용도실',t:'t',r:[[380,0,575,157]]},
- {id:'ent',name:'현관',t:'s',r:[[165,268,365,394]],lx:288},
+ {id:'ent',name:'현관',t:'s',r:[[165,268,365,394]],lx:265,ly:298},
  {id:'pan',name:'팬트리',t:'w',r:[[403,334,528,394]]},
  {id:'bath1',name:'욕실1',t:'t',r:[[0,302,150,512]]},
  {id:'bath2',name:'욕실2',t:'t',r:[[905,148,1008,215],[858,215,1008,374]],ly:300},
@@ -207,9 +207,9 @@ const DIMS=[
  [0,-55,150,-55,'1.5m'],[165,-55,365,-55,'2.0m'],
  [-55,302,-55,512,'2.1m'],[-55,527,-55,821,'2.94m'],
  [1253,146,1253,394,'2.48m'],[1253,394,1253,694,'3.0m'],
- [612,0,612,69,'0.69m'],[612,69,612,166.5,'0.975m'],[612,166.5,612,226.5,'0.6m'],
+ [612,0,612,69,'0.69m',{s:'r'}],[612,69,612,166.5,'0.975m',{s:'r'}],[612,166.5,612,226.5,'0.6m',{s:'r'}],
  [540,372,765,372,'2.25m'],[765,372,835,372,'0.7m'],
- [345,268,345,394,'1.26m'],[403,322,528,322,'1.25m'],[391,334,391,394,'0.6m'],[345,394,345,512,'1.18m'],[826,476,826,821,'3.45m']
+ [345,268,345,394,'1.26m',{s:'l',ty:362}],[403,322,528,322,'1.25m'],[391,334,391,394,'0.6m',{s:'r',ty:440}],[345,394,345,512,'1.18m',{s:'l'}],[826,476,826,821,'3.45m',{s:'l',ty:745}]
 ];
 const CATS={bed:'#a9c7e4',sofa:'#cdb7ea',table:'#ebc79f',store:'#bddbb3',app:'#f3bab4',etc:'#e7e1a6'};
 const PRESETS=[
@@ -225,7 +225,7 @@ const MEMO=[
  {n:'책상',w:120,d:60,c:'table',x:330,y:690,r:90},
  {n:'냉장고',w:91,d:92,c:'app',x:789,y:345,r:0}
 ];
-const BOUND={x:-120,y:-120,w:1440,h:1060};
+const BOUND={x:-265,y:-120,w:1725,h:1060};
 const FOCUS={all:BOUND,liv:{x:460,y:-30,w:520,h:880},b1:{x:820,y:120,w:420,h:600},b2:{x:-40,y:280,w:350,h:580},alpha:{x:250,y:480,w:270,h:380},dress:{x:830,y:120,w:400,h:300}};
 
 const svg=document.getElementById('svg');
@@ -266,11 +266,12 @@ function draw(){
  let dimIn='';
  if(st.dims){const inn=d=>d[0]>=0&&d[0]<=1198&&d[1]>=0&&d[1]<=835;
   for(const grp of[0,1]){const o=h;h=`<g stroke="#1f5a4c" stroke-width="${lw*1.1}" fill="#1f5a4c" font-size="${fs}" font-weight="${grp?400:700}" pointer-events="none">`;
-  for(const[x1,y1,x2,y2,l]of DIMS.filter(d=>inn(d)===!!grp)){const hz=y1===y2,t=6/k;
+  for(const[x1,y1,x2,y2,l,op]of DIMS.filter(d=>inn(d)===!!grp)){const hz=y1===y2,t=6/k;
    if(!grp)for(const[px,py]of[[x1,y1],[x2,y2]]){const w=ext(px,py,hz),g=4/k,o=5/k;if(w==null)continue;const ea=`stroke-width="${lw*.6}" opacity=".6"`;h+=hz?`<line x1="${px}" y1="${py<0?w-g:w+g}" x2="${px}" y2="${py<0?py-o:py+o}" ${ea}/>`:`<line x1="${px<0?w-g:w+g}" y1="${py}" x2="${px<0?px-o:px+o}" y2="${py}" ${ea}/>`}
    h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`+(hz?`<line x1="${x1}" y1="${y1-t}" x2="${x1}" y2="${y1+t}"/><line x1="${x2}" y1="${y2-t}" x2="${x2}" y2="${y2+t}"/>`:`<line x1="${x1-t}" y1="${y1}" x2="${x1+t}" y2="${y1}"/><line x1="${x2-t}" y1="${y2}" x2="${x2+t}" y2="${y2}"/>`);
-   const cx=(x1+x2)/2,cy=(y1+y2)/2;
-   h+=`<text x="${cx}" y="${cy}" stroke="#fff" stroke-width="${5/k}" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" dominant-baseline="middle"${hz?'':` transform="rotate(-90 ${cx} ${cy})"`}>${fmtM(parseFloat(l))}</text>`}
+   const q=op||{},s=q.s||(x1<0?'l':'r');let tx=(x1+x2)/2,ty=q.ty??(y1+y2)/2,an='middle';
+   if(!hz){tx=s==='l'?x1-6/k:x1+6/k;an=s==='l'?'end':'start'}
+   h+=`<text x="${tx}" y="${ty}" stroke="#fff" stroke-width="${5/k}" stroke-linejoin="round" paint-order="stroke" text-anchor="${an}" dominant-baseline="middle">${fmtM(parseFloat(l))}</text>`}
   h+=`</g>`;if(grp){dimIn=h;h=o}else h=o+h}}
  for(const f of items()){const[a,b,c,d]=fp(f),s=f.id===sel,bad=hitsWall(f)||overl(f);
   const w=c-a,hh=d-b,lab=esc(f.n),sz=`${f.w}×${f.d}`,ov=/테이블/.test(f.n);const fz=Math.min(fs,w/Math.max(4,lab.length)*1.6,hh/3);
