@@ -210,9 +210,9 @@ const DOORS=[[150,445,165,505],[190,512,262,527],[390,512,478,527],[843,394,858,
 const FRONT=[215,253,300,268];
 const WINS=[[45,821,215,836],[310,821,440,836],[530,821,800,836],[430,-15,535,0],[660,-15,780,0],[1065,131,1160,146],[880,835,1010,850]];
 const FIX=[
- {n:'상판 0.69m',r:[590,0,835,69]},
+ {n:'상판 0.69m',r:[590,0,835,69],t:'싱크대'},
  {n:'상판 0.6m',r:[540,166.5,700,226.5]},
- {n:'벽면장 0.7m',r:[765,69,835,394],v:1},
+ {n:'벽면장 0.7m',r:[765,69,835,394],v:1,sp:196.5,t:'냉장고',tr:[765,196.5,835,394]},
  {n:'신발장',r:[165,268,211,394],v:1}
 ];
 // dims: [x1,y1,x2,y2,label]
@@ -277,7 +277,7 @@ function draw(){
  for(const d of DOORS)h+=rectEl(d,'fill="#ead9bb"');
  h+=rectEl(FRONT,'fill="#f6f3ec"');
  for(const w of WINS)h+=rectEl(w,'fill="#bfe0f2" stroke="#6aa9cc"',`stroke-width="${lw}"`);
- for(const x of FIX)h+=rectEl(x.r,'fill="#f7f5f0" stroke="#a9a59c"',`stroke-width="${lw}"`);
+ for(const x of FIX){h+=rectEl(x.r,'fill="#f7f5f0" stroke="#a9a59c"',`stroke-width="${lw}"`);if(x.sp)h+=`<line x1="${x.r[0]}" y1="${x.sp}" x2="${x.r[2]}" y2="${x.sp}" stroke="#a9a59c" stroke-width="${lw}"/>`;if(x.t){const q=x.tr||x.r,cx=(q[0]+q[2])/2,cy=(q[1]+q[3])/2,fz=Math.min(fs,(q[2]-q[0])*.85/x.t.length,(q[3]-q[1])/1.6);h+=`<text x="${cx}" y="${cy}" dy=".35em" font-size="${fz}" fill="#3d454d" text-anchor="middle" pointer-events="none">${x.t}</text>`}}
  for(const rm of ROOMS){if(rm.nl)continue;const r=rm.r[rm.lr??0],cx=(r[0]+r[2])/2,cy=(r[1]+r[3])/2;const dark=rm.t==='f';
   h+=`<text x="${cx}" y="${cy}" font-size="${fs*1.05}" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="${dark?'#fff':'#4a3f30'}" opacity=".85" pointer-events="none">${rm.name}</text>`}
  let dimIn='';
