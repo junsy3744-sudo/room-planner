@@ -162,7 +162,8 @@ textarea{width:100%;min-height:80px;font:13px/1.4 ui-monospace,monospace;border-
 <li>방 크기는 사진에 적어 주신 숫자 그대로예요. 도면 숫자는 모두 m로 적었어요 (4자리 mm 값은 m로 바꿔 적음, 예: 2250mm → 2.25m). 벽 두께는 0.15m로 그렸어요.</li>
 <li>침실2 2.7×2.94m, 알파룸 2.0m, 거실 3.5m, 침실1 3.4×3.0m, 욕실1 1.5×2.1m, 현관 2.0×1.26m, 다용도실 1.95m, 주방 2.45m, 욕실2 1.5m, 드레스룸 1.7m, 드레스+파우더 2.48m.</li>
 <li>주방: 위 상판 0.69m, 통로 0.975m, 아래 상판 0.6m, 팬트리 벽에서 2.25m + 오른쪽 벽면장 0.7m. 현관 아래 복도 1.18m. 거실 오른쪽 벽 3.45m (글씨가 흐려 3.45로 읽었어요). 팬트리 1.25×0.6m.</li>
-<li>적힌 값이 없어 사진 비율로 그린 곳: 발코니·하향식 피난구 깊이, 욕실2와 드레스룸의 세로, 다용도실 세로, 팬트리 위 수납 공간, 오른쪽 키큰장.</li>
+<li>적힌 값이 없어 사진 비율로 그린 곳: 발코니·하향식 피난구 깊이, 욕실2와 드레스룸의 세로, 다용도실 세로, 진한 회색 칸 두 곳(팬트리 위, 주방 오른쪽)의 크기.</li>
+<li>진한 회색 칸은 사진처럼 막힌 부분이에요. 방이 아니라서 가구를 놓을 수 없어요.</li>
 <li>실제 시공 오차가 있을 수 있으니 큰 가구는 사기 전에 한 번 더 재 보세요.</li>
 </ul>
 </section>
@@ -178,11 +179,10 @@ const ROOMS=[
  {id:'liv',name:'거실',t:'w',r:[[493,394,843,821]]},
  {id:'hall',name:'복도',t:'w',r:[[165,394,493,512]]},
  {id:'b1',name:'침실1',t:'w',r:[[858,394,1198,694]]},
- {id:'kit',name:'주방/식당',t:'w',r:[[590,0,890,200],[590,200,843,394],[540,172,590,394]],lx:680,ly:290},
+ {id:'kit',name:'주방/식당',t:'w',r:[[590,0,843,200],[590,200,843,394],[540,172,590,394]],lx:680,ly:290},
  {id:'util',name:'다용도실',t:'t',r:[[380,0,575,157]]},
  {id:'ent',name:'현관',t:'s',r:[[165,268,365,394]],lx:288},
  {id:'pan',name:'팬트리',t:'w',r:[[403,334,528,394]]},
- {id:'store',name:'수납공간(추정)',t:'f',r:[[380,172,528,311]]},
  {id:'bath1',name:'욕실1',t:'t',r:[[0,302,150,512]]},
  {id:'bath2',name:'욕실2',t:'t',r:[[905,148,1008,215],[858,215,1008,374]],ly:300},
  {id:'dress',name:'드레스룸',t:'w',r:[[1028,146,1198,280]]},
@@ -190,6 +190,7 @@ const ROOMS=[
  {id:'balc',name:'발코니',t:'t',r:[[868,709,1021,835]]},
  {id:'esc',name:'하향식 피난구',t:'t',r:[[1036,709,1198,835]]}
 ];
+const SOLID=[[380,172,528,311],[843,0,890,200]];
 const DOORS=[[150,445,165,505],[190,512,262,527],[390,512,478,527],[843,394,858,476],[575,25,590,140],[1008,300,1028,368],[1035,280,1115,288],[885,694,1005,709],[1021,735,1036,805]];
 const FRONT=[215,253,300,268];
 const WINS=[[45,821,215,836],[310,821,440,836],[530,821,800,836],[430,-15,535,0],[660,-15,780,0],[1065,131,1160,146],[880,835,1010,850]];
@@ -197,7 +198,6 @@ const FIX=[
  {n:'상판 0.69m',r:[590,0,835,69]},
  {n:'상판 0.6m',r:[540,166.5,700,226.5]},
  {n:'벽면장 0.7m',r:[765,69,835,394],v:1},
- {n:'키큰장',r:[843,0,890,200],v:1},
  {n:'신발장',r:[165,268,211,394],v:1}
 ];
 // dims: [x1,y1,x2,y2,label]
@@ -254,14 +254,15 @@ function draw(){
  const k=ppc(),fs=12/k,lw=1/k;
  const FL={w:'#ead9bb',t:'#d6dadd',s:'#dcd7cf',f:'#8b8e92'};
  let h=`<defs><pattern id="wd" width="40" height="12" patternUnits="userSpaceOnUse"><rect width="40" height="12" fill="#ead9bb"/><line x1="0" y1="11.5" x2="40" y2="11.5" stroke="#d9c49f" stroke-width="1"/></pattern><pattern id="tl" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#d6dadd"/><path d="M30 0V30H0" fill="none" stroke="#c2c7cb" stroke-width="1"/></pattern></defs>`;
- h+=`<g fill="#2d2f33">`;for(const rm of ROOMS)for(const r of rm.r)h+=rectEl([r[0]-T,r[1]-T,r[2]+T,r[3]+T],'');h+=`</g>`;
+ h+=`<g fill="#2d2f33">`;for(const r of[...ROOMS.flatMap(rm=>rm.r),...SOLID])h+=rectEl([r[0]-T,r[1]-T,r[2]+T,r[3]+T],'');h+=`</g>`;
  for(const rm of ROOMS){const f=rm.t==='w'?'url(#wd)':rm.t==='t'?'url(#tl)':FL[rm.t];for(const r of rm.r)h+=rectEl(r,`fill="${f}"`,`data-room="${rm.id}"`)}
+ for(const r of SOLID)h+=rectEl(r,'fill="#6b6f74"');
  for(const d of DOORS)h+=rectEl(d,'fill="#ead9bb"');
  h+=rectEl(FRONT,'fill="#f6f3ec"')+`<text x="${(FRONT[0]+FRONT[2])/2}" y="${FRONT[1]-5}" font-size="${fs*.9}" text-anchor="middle" fill="#6b6f74">현관문</text>`;
  for(const w of WINS)h+=rectEl(w,'fill="#bfe0f2" stroke="#6aa9cc"',`stroke-width="${lw}"`);
  for(const x of FIX){const r=x.r,cx=(r[0]+r[2])/2,cy=(r[1]+r[3])/2;h+=rectEl(r,'fill="#f7f5f0" stroke="#a9a59c"',`stroke-width="${lw}"`)+`<text x="${cx}" y="${cy}" font-size="${fs*.8}" fill="#7a766d" text-anchor="middle" dominant-baseline="middle"${x.v?` transform="rotate(-90 ${cx} ${cy})"`:''}>${x.n}</text>`}
  for(const rm of ROOMS){const r=rm.r[0],cx=rm.lx??(r[0]+r[2])/2,cy=rm.ly??(r[1]+r[3])/2;const dark=rm.t==='f';
-  h+=`<text x="${cx}" y="${cy}" font-size="${fs*(rm.id==='store'?.8:1.05)}" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="${dark?'#fff':'#4a3f30'}" opacity=".85" pointer-events="none">${rm.name}</text>`}
+  h+=`<text x="${cx}" y="${cy}" font-size="${fs*1.05}" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="${dark?'#fff':'#4a3f30'}" opacity=".85" pointer-events="none">${rm.name}</text>`}
  let dimIn='';
  if(st.dims){const inn=d=>d[0]>=0&&d[0]<=1198&&d[1]>=0&&d[1]<=835;
   for(const grp of[0,1]){const o=h;h=`<g stroke="#1f5a4c" stroke-width="${lw*1.1}" fill="#1f5a4c" font-size="${fs}" font-weight="700" pointer-events="none">`;
