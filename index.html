@@ -191,6 +191,7 @@ const ROOMS=[
  {id:'esc',name:'하향식 피난구',t:'t',r:[[1036,709,1198,835]]}
 ];
 const SOLID=[[380,172,528,311],[843,0,890,200]];
+const BUILTIN=[{r:[0,527,144,592],n:['붙박이장','(유상옵션)']}];
 const DOORS=[[150,445,165,505],[190,512,262,527],[390,512,478,527],[843,394,858,476],[575,25,590,140],[1008,300,1028,368],[1035,280,1115,288],[885,694,1005,709],[1021,735,1036,805]];
 const FRONT=[215,253,300,268];
 const WINS=[[45,821,215,836],[310,821,440,836],[530,821,800,836],[430,-15,535,0],[660,-15,780,0],[1065,131,1160,146],[880,835,1010,850]];
@@ -244,7 +245,7 @@ function fp(f){const r=f.r%180!==0;const w=r?f.d:f.w,h=r?f.w:f.d;return[f.x-w/2,
 function inR(x,y,r){return x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3]}
 function roomAt(x,y){for(const rm of ROOMS)for(const r of rm.r)if(inR(x,y,r))return{rm,r};return null}
 function ext(px,py,hz){let w=null;for(const rm of ROOMS)for(const r of rm.r){if(hz){if(px<r[0]-T||px>r[2]+T)continue;const e=py<0?r[1]-T:r[3]+T;w=w==null?e:py<0?Math.min(w,e):Math.max(w,e)}else{if(py<r[1]-T||py>r[3]+T)continue;const e=px<0?r[0]-T:r[2]+T;w=w==null?e:px<0?Math.min(w,e):Math.max(w,e)}}return w}
-function onFloor(x,y){if(roomAt(x,y))return true;for(const d of DOORS)if(inR(x,y,d))return true;return false}
+function onFloor(x,y){for(const b of BUILTIN)if(inR(x,y,b.r))return false;if(roomAt(x,y))return true;for(const d of DOORS)if(inR(x,y,d))return true;return false}
 function hitsWall(f){const[a,b,c,d]=fp(f),e=1;for(let i=0;i<=4;i++)for(let j=0;j<=4;j++){const x=a+e+(c-a-2*e)*i/4,y=b+e+(d-b-2*e)*j/4;if(!onFloor(x,y))return true}return false}
 function overl(f){const A=fp(f);return items().some(g=>{if(g===f)return false;const B=fp(g);return A[0]<B[2]-.5&&A[2]>B[0]+.5&&A[1]<B[3]-.5&&A[3]>B[1]+.5})}
 function ppc(){return Math.min(svg.clientWidth/vb.w,svg.clientHeight/vb.h)||1}
@@ -257,6 +258,7 @@ function draw(){
  h+=`<g fill="#2d2f33">`;for(const r of[...ROOMS.flatMap(rm=>rm.r),...SOLID])h+=rectEl([r[0]-T,r[1]-T,r[2]+T,r[3]+T],'');h+=`</g>`;
  for(const rm of ROOMS){const f=rm.t==='w'?'url(#wd)':rm.t==='t'?'url(#tl)':FL[rm.t];for(const r of rm.r)h+=rectEl(r,`fill="${f}"`,`data-room="${rm.id}"`)}
  for(const r of SOLID)h+=rectEl(r,'fill="#6b6f74"');
+ for(const b of BUILTIN){const r=b.r,cx=(r[0]+r[2])/2,cy=(r[1]+r[3])/2,fz=Math.min(fs,(r[2]-r[0])*.9/5.6,(r[3]-r[1])/2.6);h+=rectEl(r,'fill="#6b6f74"')+`<text x="${cx}" y="${cy}" font-size="${fz}" fill="#fff" text-anchor="middle" pointer-events="none"><tspan x="${cx}" dy="-.15em">${b.n[0]}</tspan><tspan x="${cx}" dy="1.15em">${b.n[1]}</tspan></text>`}
  for(const d of DOORS)h+=rectEl(d,'fill="#ead9bb"');
  h+=rectEl(FRONT,'fill="#f6f3ec"');
  for(const w of WINS)h+=rectEl(w,'fill="#bfe0f2" stroke="#6aa9cc"',`stroke-width="${lw}"`);
@@ -316,6 +318,7 @@ function align(f,x,y){
  const ro=f.r%180!==0,w=ro?f.d:f.w,h=ro?f.w:f.d,th=8/ppc();
  const mx=[x-w/2,x,x+w/2],my=[y-h/2,y,y+h/2],tx=[],ty=[];
  for(const g of items()){if(g===f)continue;const[a,b,c,d]=fp(g);for(const v of[a,(a+c)/2,c])tx.push([v,b,d,0]);for(const v of[b,(b+d)/2,d])ty.push([v,a,c,0])}
+ for(const{r:q}of BUILTIN){tx.push([q[0],q[1],q[3],1],[q[2],q[1],q[3],1]);ty.push([q[1],q[0],q[2],1],[q[3],q[0],q[2],1])}
  const ra=roomAt(x,y);if(ra)for(const q of ra.rm.r){tx.push([q[0],q[1],q[3],1],[q[2],q[1],q[3],1]);ty.push([q[1],q[0],q[2],1],[q[3],q[0],q[2],1])}
  const best=(T,m)=>{let b=null;for(const[v,s1,s2,wall]of T)for(let i=0;i<3;i++){if(wall&&i===1)continue;const dd=v-m[i];if(Math.abs(dd)<=th&&(!b||Math.abs(dd)<Math.abs(b.d)-.01))b={d:dd,v,s1,s2}}return b};
  const bx=best(tx,mx),by=best(ty,my),nx=bx?x+bx.d:Math.round(x/5)*5,ny=by?y+by.d:Math.round(y/5)*5,g=[],o=12/ppc();
