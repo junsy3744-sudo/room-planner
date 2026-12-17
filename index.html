@@ -144,7 +144,7 @@ textarea{width:100%;min-height:80px;font:13px/1.4 ui-monospace,monospace;border-
 
 <section class="card">
 <div class="row" style="justify-content:space-between"><h2 style="margin:0">배치된 가구 <span id="cnt"></span></h2>
-<div class="row"><button id="memo" class="sm">메모대로 놓기</button><button id="clear" class="sm dan">모두 지우기</button></div></div>
+<div class="row"><button id="memo" class="sm">기본 배치 불러오기</button><button id="clear" class="sm dan">모두 지우기</button></div></div>
 <div id="confirm" style="margin-top:8px"><span class="warn">이 배치안의 가구를 모두 지울까요?</span><button id="clearYes" class="sm dan">지우기</button><button id="clearNo" class="sm">취소</button></div>
 <ul id="list" style="margin-top:8px"></ul>
 </section>
@@ -376,7 +376,7 @@ $('zout').onclick=()=>{const b=svg.getBoundingClientRect();zoomAt(b.left+b.width
 $('focus').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;for(const x of $('focus').children)x.classList.toggle('on',x===b);fit(FOCUS[b.dataset.f]||BOUND)};
 $('zpct').onclick=()=>{for(const x of $('focus').children)x.classList.toggle('on',x.dataset.f==='all');fit(BOUND)};
 $('slot').onclick=e=>{const b=e.target.closest('[data-s]');if(!b||b.dataset.s===st.slot)return;st.slot=b.dataset.s;sel=null;hist=[];render()};
-$('memo').onclick=()=>{push();for(const m of MEMO)items().push({id:nid(),n:m.n,w:m.w,d:m.d,c:m.c,x:m.x,y:m.y,r:m.r});$('status').textContent='첫 사진 메모를 보고 위치를 짐작해 놓았어요.';render()};
+$('memo').onclick=()=>{push();for(const m of MEMO)items().push({id:nid(),n:m.n,w:m.w,d:m.d,c:m.c,x:m.x,y:m.y,r:m.r});$('status').textContent='기본 배치를 불러왔어요.';render()};
 $('clear').onclick=()=>$('confirm').classList.add('show');
 $('clearNo').onclick=()=>$('confirm').classList.remove('show');
 $('clearYes').onclick=()=>{push();st.layouts[st.slot]=[];sel=null;$('confirm').classList.remove('show');render()};
