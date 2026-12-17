@@ -195,9 +195,6 @@ const SOLID=[[380,172,528,311],[843,0,890,200]];
 const BUILTIN=[{r:[0,527,145,592],n:['붙박이장','(유상옵션)'],sz:'145×65'}];
 const DOORS=[[150,445,165,505],[190,512,262,527],[390,512,478,527],[843,394,858,476],[575,25,590,140],[1008,300,1028,368],[1035,280,1115,288],[885,694,1005,709],[1021,735,1036,805]];
 const FRONT=[215,253,300,268];
-// door swings (guessed, no record): [door rect, side -1/1 across wall, hinge 0=min end 1=max end, leaves]
-const SWING=[[DOORS[0],-1,0,1],[DOORS[1],1,0,1],[DOORS[2],1,0,1],[DOORS[3],1,0,1],[DOORS[4],-1,0,2],[DOORS[5],-1,0,1],[DOORS[6],-1,0,1],[DOORS[7],1,0,2],[DOORS[8],1,0,1],[FRONT,-1,0,1]];
-function swings(lw){let h='';for(const[r,s,hg,n]of SWING){const v=(r[2]-r[0])<(r[3]-r[1]),a=v?r[1]:r[0],b=v?r[3]:r[2],f=v?(s<0?r[0]:r[2]):(s<0?r[1]:r[3]),P=(u,t)=>v?[f+t,u]:[u,f+t],L=(b-a)/n;const hs=n===2?[[a,b],[b,a]]:[hg?[b,a]:[a,b]];for(const[p,q]of hs){const H=P(p,0),E=P(p,s*L),O=P(p+(q>p?L:-L),0),a0=Math.atan2(E[1]-H[1],E[0]-H[0]),a1=Math.atan2(O[1]-H[1],O[0]-H[0]);let dl=a1-a0;if(dl>Math.PI)dl-=2*Math.PI;if(dl<=-Math.PI)dl+=2*Math.PI;h+=`<line x1="${H[0]}" y1="${H[1]}" x2="${E[0]}" y2="${E[1]}" stroke="#8a6d3b" stroke-width="${lw*1.3}" opacity=".75"/><path d="M${E[0]} ${E[1]}A${L} ${L} 0 0 ${dl>0?1:0} ${O[0]} ${O[1]}" fill="none" stroke="#8a6d3b" stroke-width="${lw*.9}" stroke-dasharray="${3*lw} ${2*lw}" opacity=".55"/>`}}return`<g pointer-events="none">${h}</g>`}
 const WINS=[[45,821,215,836],[310,821,440,836],[530,821,800,836],[430,-15,535,0],[660,-15,780,0],[1065,131,1160,146],[880,835,1010,850]];
 const FIX=[
  {n:'상판 0.69m',r:[590,0,835,69]},
@@ -285,7 +282,6 @@ function draw(){
   const w=c-a,hh=d-b,lab=esc(f.n),sz=`${f.w}×${f.d}`,ov=/테이블/.test(f.n);const raw=String(f.n),em=t=>[...t].reduce((s,ch)=>s+(/[가-힣]/.test(ch)?1:.6),0),wd=raw.trim().split(/\s+/),hf=Math.ceil(raw.length/2),fit=l=>Math.min(fs,w*(ov?.72:.9)/Math.max(2,...l.map(em),em(sz)*.85),hh/((l.length+1)*1.3));let ln=[raw],fz=fit(ln);for(const c of[wd.length>1?wd:null,raw.length>3&&wd.length<2?[raw.slice(0,hf),raw.slice(hf)]:null])if(c&&fit(c)>fz*1.15){ln=c;fz=fit(c)}
   h+=`<g data-id="${f.id}" style="cursor:move">${ov?`<ellipse cx="${f.x}" cy="${f.y}" rx="${w/2}" ry="${hh/2}"`:`<rect x="${a}" y="${b}" width="${w}" height="${hh}" rx="${Math.min(4,w/8)}"`} fill="${CATS[f.c]||CATS.etc}" fill-opacity=".92" stroke="${bad?'#e8553a':s?'#1d2630':'#5c6670'}" stroke-width="${(s?2.5:1.2)*lw}"${bad?` stroke-dasharray="${5/k} ${3/k}"`:''}/>`;
   h+=`<text x="${f.x}" y="${f.y}" font-size="${fz}" text-anchor="middle" fill="#1d2630" pointer-events="none">`+ln.map((t,i)=>`<tspan x="${f.x}" dy="${i?1.15:-.15-(ln.length-1)*.575}em">${esc(t)}</tspan>`).join('')+`<tspan x="${f.x}" dy="1.15em" font-size="${fz*.85}" fill="#4a5560">${sz}</tspan></text></g>`}
- h+=swings(lw);
  for(const[x1,y1,x2,y2]of guides)h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e0218a" stroke-width="${lw*1.6}" stroke-dasharray="${6/k} ${3/k}" pointer-events="none"/>`;
  const sf=items().find(f=>f.id===sel);
  if(sf){const ra=roomAt(sf.x,sf.y);if(ra){const r=ra.r,[a,b,c,d]=fp(sf),mx=sf.x,my=sf.y;
