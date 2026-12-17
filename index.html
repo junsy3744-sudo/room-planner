@@ -98,7 +98,7 @@ textarea{width:100%;min-height:80px;font:13px/1.4 ui-monospace,monospace;border-
 <div class="seg" id="slot" role="group" aria-label="배치안"><span class="lab">배치안</span><button data-s="A">A</button><button data-s="B">B</button><button data-s="C">C</button></div>
 <div class="zoom"><button id="zout" class="sm" aria-label="축소">−</button><button id="zpct" class="sm" aria-label="전체 맞춤">100%</button><button id="zin" class="sm" aria-label="확대">+</button></div>
 <span class="spacer"></span>
-<button id="snap" class="sm on" aria-pressed="true">자석</button>
+<button id="snap" class="sm on" aria-pressed="true" title="끌 때 다른 가구·벽에 줄 맞춤">자석</button>
 <button id="dims" class="sm on" aria-pressed="true">치수</button>
 <button id="undo" class="sm" aria-label="되돌리기">↶ 되돌리기</button>
 </div>
@@ -278,6 +278,7 @@ function draw(){
   const vert=hh>w*1.4&&w<fz*6;
   h+=`<text x="${f.x}" y="${f.y}" font-size="${fz}" text-anchor="middle" fill="#1d2630" pointer-events="none"${vert?` transform="rotate(-90 ${f.x} ${f.y})"`:''}><tspan x="${f.x}" dy="-.15em">${lab}</tspan><tspan x="${f.x}" dy="1.15em" font-size="${fz*.85}" fill="#4a5560">${sz}</tspan></text></g>`}
  h+=dimIn;
+ for(const[x1,y1,x2,y2]of guides)h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e0218a" stroke-width="${lw*1.6}" stroke-dasharray="${6/k} ${3/k}" pointer-events="none"/>`;
  const sf=items().find(f=>f.id===sel);
  if(sf){const ra=roomAt(sf.x,sf.y);if(ra){const r=ra.r,[a,b,c,d]=fp(sf),mx=sf.x,my=sf.y;
   const segs=[[r[0],my,a,my,a-r[0]],[c,my,r[2],my,r[2]-c],[mx,r[1],mx,b,b-r[1]],[mx,d,mx,r[3],r[3]-d]];
@@ -309,6 +310,18 @@ function zoomAt(cx,cy,f){const p=toSvg(cx,cy);const nw=Math.min(3000,Math.max(14
 function fit(r){const W=svg.clientWidth||1,H=svg.clientHeight||1,a=W/H;let w=r.w,h=r.h;if(w/h<a)w=h*a;else h=w/a;vb={x:r.x-(w-r.w)/2,y:r.y-(h-r.h)/2,w,h};if(r===BOUND)baseW=w;draw()}
 const sn=v=>st.snap?Math.round(v/5)*5:Math.round(v);
 
+let guides=[];
+function align(f,x,y){
+ const ro=f.r%180!==0,w=ro?f.d:f.w,h=ro?f.w:f.d,th=8/ppc();
+ const mx=[x-w/2,x,x+w/2],my=[y-h/2,y,y+h/2],tx=[],ty=[];
+ for(const g of items()){if(g===f)continue;const[a,b,c,d]=fp(g);for(const v of[a,(a+c)/2,c])tx.push([v,b,d,0]);for(const v of[b,(b+d)/2,d])ty.push([v,a,c,0])}
+ const ra=roomAt(x,y);if(ra)for(const q of ra.rm.r){tx.push([q[0],q[1],q[3],1],[q[2],q[1],q[3],1]);ty.push([q[1],q[0],q[2],1],[q[3],q[0],q[2],1])}
+ const best=(T,m)=>{let b=null;for(const[v,s1,s2,wall]of T)for(let i=0;i<3;i++){if(wall&&i===1)continue;const dd=v-m[i];if(Math.abs(dd)<=th&&(!b||Math.abs(dd)<Math.abs(b.d)-.01))b={d:dd,v,s1,s2}}return b};
+ const bx=best(tx,mx),by=best(ty,my),nx=bx?x+bx.d:Math.round(x/5)*5,ny=by?y+by.d:Math.round(y/5)*5,g=[],o=12/ppc();
+ if(bx)g.push([bx.v,Math.min(bx.s1,ny-h/2)-o,bx.v,Math.max(bx.s2,ny+h/2)+o]);
+ if(by)g.push([Math.min(by.s1,nx-w/2)-o,by.v,Math.max(by.s2,nx+w/2)+o,by.v]);
+ return{x:nx,y:ny,g}
+}
 const ptrs=new Map();let drag=null,pinch=null,lastTap={id:null,t:0};
 svg.addEventListener('pointerdown',e=>{
  svg.setPointerCapture(e.pointerId);
@@ -325,11 +338,12 @@ svg.addEventListener('pointermove',e=>{
  if(pinch&&ptrs.size>=2){const[p1,p2]=[...ptrs.values()];const d=Math.hypot(p1.x-p2.x,p1.y-p2.y),mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2;const k=ppc();vb.x-=(mx-pinch.mx)/k;vb.y-=(my-pinch.my)/k;pinch.mx=mx;pinch.my=my;if(pinch.d>0)zoomAt(mx,my,d/pinch.d);pinch.d=d;return}
  if(!drag)return;
  if(drag.pan){const dx=e.clientX-drag.cx,dy=e.clientY-drag.cy;if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;const k=ppc();vb.x-=dx/k;vb.y-=dy/k;drag.cx=e.clientX;drag.cy=e.clientY;draw();return}
- const p=toSvg(e.clientX,e.clientY),f=drag.f,nx=sn(p.x-drag.ox),ny=sn(p.y-drag.oy);
- if(nx!==f.x||ny!==f.y){f.x=nx;f.y=ny;drag.moved=true;draw();$('status').textContent=`${f.n} 옮기는 중`}
+ const p=toSvg(e.clientX,e.clientY),f=drag.f;let nx=p.x-drag.ox,ny=p.y-drag.oy;
+ if(st.snap){const a=align(f,nx,ny);nx=a.x;ny=a.y;guides=a.g}else{nx=Math.round(nx);ny=Math.round(ny);guides=[]}
+ if(nx!==f.x||ny!==f.y)drag.moved=true;f.x=nx;f.y=ny;draw();if(drag.moved)$('status').textContent=`${f.n} 옮기는 중`+(guides.length?' · 줄 맞춤':'')
 });
 function up(e){
- ptrs.delete(e.pointerId);
+ ptrs.delete(e.pointerId);guides=[];
  if(pinch){if(ptrs.size<2)pinch=null;drag=null;return}
  if(!drag)return;
  if(drag.pan&&!drag.moved){const p=toSvg(e.clientX,e.clientY),ra=roomAt(p.x,p.y);sel=null;$('status').textContent=ra?`${ra.rm.name} · 이 부분 ${N(ra.r[2]-ra.r[0])}×${M(ra.r[3]-ra.r[1])}`:'가구를 고르면 벽까지 남는 거리가 보여요.';render()}
