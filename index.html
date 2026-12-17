@@ -191,7 +191,7 @@ const ROOMS=[
  {id:'esc',name:'하향식 피난구',t:'t',r:[[1036,709,1198,835]]}
 ];
 const SOLID=[[380,172,528,311],[843,0,890,200]];
-const BUILTIN=[{r:[0,527,144,592],n:['붙박이장','(유상옵션)'],sz:'144×65'}];
+const BUILTIN=[{r:[0,527,145,592],n:['붙박이장','(유상옵션)'],sz:'145×65'}];
 const DOORS=[[150,445,165,505],[190,512,262,527],[390,512,478,527],[843,394,858,476],[575,25,590,140],[1008,300,1028,368],[1035,280,1115,288],[885,694,1005,709],[1021,735,1036,805]];
 const FRONT=[215,253,300,268];
 const WINS=[[45,821,215,836],[310,821,440,836],[530,821,800,836],[430,-15,535,0],[660,-15,780,0],[1065,131,1160,146],[880,835,1010,850]];
@@ -258,7 +258,7 @@ function draw(){
  h+=`<g fill="#2d2f33">`;for(const r of[...ROOMS.flatMap(rm=>rm.r),...SOLID])h+=rectEl([r[0]-T,r[1]-T,r[2]+T,r[3]+T],'');h+=`</g>`;
  for(const rm of ROOMS){const f=rm.t==='w'?'url(#wd)':rm.t==='t'?'url(#tl)':FL[rm.t];for(const r of rm.r)h+=rectEl(r,`fill="${f}"`,`data-room="${rm.id}"`)}
  for(const r of SOLID)h+=rectEl(r,'fill="#6b6f74"');
- for(const b of BUILTIN){const r=b.r,cx=(r[0]+r[2])/2,cy=(r[1]+r[3])/2,fz=Math.min(fs,(r[2]-r[0])*.9/5.6,(r[3]-r[1])/3.9);h+=rectEl(r,'fill="#6b6f74"')+`<text x="${cx}" y="${cy}" font-size="${fz}" fill="#fff" text-anchor="middle" pointer-events="none"><tspan x="${cx}" dy="-.725em">${b.n[0]}</tspan><tspan x="${cx}" dy="1.15em">${b.n[1]}</tspan><tspan x="${cx}" dy="1.15em" font-size="${fz*.85}" fill="#e6e8ea">${b.sz}</tspan></text>`}
+ for(const b of BUILTIN){const r=b.r,cx=(r[0]+r[2])/2,cy=(r[1]+r[3])/2,fz=Math.min(fs,(r[2]-r[0])*.9/5.6,(r[3]-r[1])/3.9);h+=rectEl(r,'fill="#b9bdc2"')+`<text x="${cx}" y="${cy}" font-size="${fz}" fill="#1d2630" text-anchor="middle" pointer-events="none"><tspan x="${cx}" dy="-.725em">${b.n[0]}</tspan><tspan x="${cx}" dy="1.15em">${b.n[1]}</tspan><tspan x="${cx}" dy="1.15em" font-size="${fz*.85}" fill="#3d454d">${b.sz}</tspan></text>`}
  for(const d of DOORS)h+=rectEl(d,'fill="#ead9bb"');
  h+=rectEl(FRONT,'fill="#f6f3ec"');
  for(const w of WINS)h+=rectEl(w,'fill="#bfe0f2" stroke="#6aa9cc"',`stroke-width="${lw}"`);
