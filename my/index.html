@@ -139,9 +139,9 @@ textarea{width:100%;min-height:84px;margin-top:8px;font:13px/1.45 ui-monospace,m
 
 <aside id="side">
 <section class="card" id="share">
-<h2>두 사람 같이 보기</h2>
-<p class="note" style="margin:0 0 10px">어느 기기에서 열어도 마지막으로 같이 저장한 배치가 보여요. 저장을 누르면 배치안 A·B·C가 모두 올라가요.</p>
-<div class="row"><button id="gSave" class="pri sm">저장</button><button id="gLoad" class="sm">같이 저장한 배치 불러오기</button></div>
+<h2>두 사람 보기</h2>
+<p class="note" style="margin:0 0 10px">어느 기기에서 열어도 마지막으로 저장한 배치가 보여요. 저장을 누르면 배치안 A·B·C가 모두 올라가요.</p>
+<div class="row"><button id="gSave" class="pri sm">저장</button><button id="gLoad" class="sm">저장한 배치 불러오기</button></div>
 <p id="gMsg" class="note"></p>
 <div id="gKeyBox" class="box" hidden>
 <label>열쇠(GitHub 토큰)<input id="gKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_로 시작하는 글자"></label>
@@ -453,7 +453,7 @@ new ResizeObserver(()=>draw()).observe(svg);
 // one-time: put a 48x48 chair against the middle of the desk's left side (alpha room wall at x=283)
 function addChair(L){if(L.some(f=>f.n==='의자'))return;const k=L.find(f=>f.n==='책상');if(!k)return;let[l,t,,b]=fp(k);if(k.x>283&&k.x<483&&k.y>527&&k.y<821&&l-48<283){k.x+=283-(l-48);l=283+48}L.push({id:nid(),n:'의자',w:48,d:48,c:'table',x:l-24,y:(t+b)/2,r:0})}
 
-// ---- 두 사람 같이 보기: 저장소의 my/layout.json을 읽고 씀 ----
+// ---- 두 사람 보기: 저장소의 my/layout.json을 읽고 씀 ----
 const G_API='https://api.github.com/repos/junsy7/room-planner/contents/my/layout.json',G_KEY='home-planner-my-gkey';
 const gKey=()=>{try{return localStorage.getItem(G_KEY)||''}catch(e){return''}};
 let memTok='';const G_LOCK='https://api.github.com/repos/junsy7/room-planner/contents/my/key.json';const tok=()=>memTok||gKey();
@@ -473,34 +473,34 @@ async function gGet(){
  const j=await r.json();let d=null;try{d=JSON.parse(b64d(j.content||''))}catch(e){}
  return{sha:j.sha,d:d&&d.layouts?d:null};
 }
-function gApply(d){st.layouts={A:clean(d.layouts.A).map(f=>({...f,id:nid()})),B:clean(d.layouts.B).map(f=>({...f,id:nid()})),C:clean(d.layouts.C).map(f=>({...f,id:nid()}))};st.gt=d.t||0;st.gsig=gSig();sel=null;hist=[];render();gMsg(`같이 저장한 배치(${hm(st.gt)})를 불러왔어요.`)}
+function gApply(d){st.layouts={A:clean(d.layouts.A).map(f=>({...f,id:nid()})),B:clean(d.layouts.B).map(f=>({...f,id:nid()})),C:clean(d.layouts.C).map(f=>({...f,id:nid()}))};st.gt=d.t||0;st.gsig=gSig();sel=null;hist=[];render();gMsg(`저장한 배치(${hm(st.gt)})를 불러왔어요.`)}
 const gDirty=()=>gSig()!==st.gsig&&!(st.gsig===''&&['A','B','C'].every(k=>!st.layouts[k].length));
 async function gPull(manual){
- let g;try{g=await gGet()}catch(e){gMsg(manual?'같이 저장한 배치를 읽지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.':'같이 저장한 배치를 읽지 못해서 이 기기 배치를 보여 드려요.');return}
- if(g.none||!g.d){if(manual)gMsg('아직 같이 저장한 배치가 없어요.');return}
+ let g;try{g=await gGet()}catch(e){gMsg(manual?'저장한 배치를 읽지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.':'저장한 배치를 읽지 못해서 이 기기 배치를 보여 드려요.');return}
+ if(g.none||!g.d){if(manual)gMsg('아직 저장한 배치가 없어요.');return}
  const d=g.d;
- if(!manual&&d.t===st.gt){if(gDirty())gMsg('같이 저장한 뒤 이 기기에서 고친 게 있어요. 저장을 눌러야 상대도 볼 수 있어요.');return}
- if(gDirty())gAsk(manual?'불러오면 이 기기에서 같이 저장하지 않고 고친 내용이 사라져요.':`같이 저장한 새 배치(${hm(d.t)})가 있어요. 불러오면 이 기기에서 같이 저장하지 않고 고친 내용이 사라져요.`,[['새 배치 불러오기','pri',()=>gApply(d)],['이 기기 배치 그대로 두기','',()=>gMsg('이 기기 배치를 그대로 뒀어요.')]]);
+ if(!manual&&d.t===st.gt){if(gDirty())gMsg('저장한 뒤 이 기기에서 고친 게 있어요. 저장을 눌러야 상대도 볼 수 있어요.');return}
+ if(gDirty())gAsk(manual?'불러오면 이 기기에서 저장하지 않고 고친 내용이 사라져요.':`저장한 새 배치(${hm(d.t)})가 있어요. 불러오면 이 기기에서 저장하지 않고 고친 내용이 사라져요.`,[['새 배치 불러오기','pri',()=>gApply(d)],['이 기기 배치 그대로 두기','',()=>gMsg('이 기기 배치를 그대로 뒀어요.')]]);
  else gApply(d);
 }
 async function gPush(force){
  const k=tok();if(!k){let L=null;try{L=await lockGet()}catch(e){gMsg('비밀번호 정보를 읽지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');return}
   if(L&&L.d){$('gPwBox').hidden=false;$('gPw').focus();gMsg('비밀번호를 넣어 주세요.')}else{gMsg('아직 비밀번호 세팅이 안 돼 있어요. 아래 "비밀번호 세팅"에서 열쇠와 비밀번호를 먼저 넣어 주세요.');$('gSetup').open=true}return}
- $('gSave').disabled=true;gMsg('같이 저장하는 중이에요...');
+ $('gSave').disabled=true;gMsg('저장하는 중이에요...');
  try{
   let g;try{g=await gGet()}catch(e){g=null;if(e&&e.st)throw e;throw{net:1}}
-  if(!force&&g&&g.d&&g.d.t&&g.d.t!==st.gt){const d=g.d;gMsg('');gAsk(`다른 분이 ${hm(d.t)}에 먼저 새 배치를 같이 저장했어요.`,[['최신 배치 불러오기','pri',()=>gApply(d)],['내 배치로 덮어쓰기','dan',()=>gPush(true)],['취소','',()=>gMsg('같이 저장을 취소했어요.')]]);return}
-  const t=Date.now(),body={message:'배치 같이 저장',branch:'main',content:b64e(JSON.stringify({v:1,t,layouts:{A:clean(st.layouts.A),B:clean(st.layouts.B),C:clean(st.layouts.C)}},null,1))};
+  if(!force&&g&&g.d&&g.d.t&&g.d.t!==st.gt){const d=g.d;gMsg('');gAsk(`다른 분이 ${hm(d.t)}에 먼저 새 배치를 저장했어요.`,[['최신 배치 불러오기','pri',()=>gApply(d)],['내 배치로 덮어쓰기','dan',()=>gPush(true)],['취소','',()=>gMsg('저장을 취소했어요.')]]);return}
+  const t=Date.now(),body={message:'배치 저장',branch:'main',content:b64e(JSON.stringify({v:1,t,layouts:{A:clean(st.layouts.A),B:clean(st.layouts.B),C:clean(st.layouts.C)}},null,1))};
   if(g&&g.sha)body.sha=g.sha;
   const r=await fetch(G_API,{method:'PUT',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+k,'Content-Type':'application/json'},body:JSON.stringify(body)});
-  if(r.ok){st.gt=t;st.gsig=gSig();save();gMsg(`같이 저장했어요 (${hm(t)}). 상대가 페이지를 다시 열면 이 배치가 보여요.`);return}
+  if(r.ok){st.gt=t;st.gsig=gSig();save();gMsg(`저장했어요 (${hm(t)}). 상대가 페이지를 다시 열면 이 배치가 보여요.`);return}
   throw{st:r.status};
  }catch(e){
   const c=e&&e.st;
   if(c===401&&memTok){memTok='';gMsg('잠가 둔 열쇠의 기한이 끝났거나 지워졌어요. GitHub에서 새 열쇠를 만들어 아래 "비밀번호 세팅"에서 다시 세팅해 주세요.');$('gSetup').open=true}
   else if(c===401){try{localStorage.removeItem(G_KEY)}catch(_){}gKeyUI();$('gKeyBox').hidden=false;gMsg('열쇠가 맞지 않거나 기한이 끝났어요. 새 열쇠를 넣어 주세요.')}
   else if(c===403||c===404)gMsg('이 열쇠로는 저장할 수 없어요. room-planner 저장소에 Contents 읽기·쓰기 권한으로 만든 열쇠인지 확인해 주세요.');
-  else if(c===409||c===422)gAsk('그사이 다른 분이 먼저 저장했어요.',[['최신 배치 불러오기','pri',()=>gPull(true)],['다시 같이 저장','',()=>gPush(false)]]);
+  else if(c===409||c===422)gAsk('그사이 다른 분이 먼저 저장했어요.',[['최신 배치 불러오기','pri',()=>gPull(true)],['다시 저장','',()=>gPush(false)]]);
   else if(e&&e.net||e instanceof TypeError)gMsg('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
   else gMsg('저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.');
  }finally{$('gSave').disabled=false}
