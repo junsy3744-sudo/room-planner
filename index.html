@@ -106,8 +106,14 @@ textarea{width:100%;min-height:84px;margin-top:8px;font:13px/1.45 ui-monospace,m
 @media all{#selwrap{position:static;flex:none}#selwrap #selbar{box-shadow:none;flex-wrap:nowrap;background:transparent;border-top:0}#selwrap #selbar[hidden]{display:flex!important;visibility:hidden}#selName{flex:1 1 auto;min-width:0}}
 .planwrap{background:var(--plan)}#selwrap,#selwrap #selbar,#selwrap #selbar[hidden]{background:var(--plan)!important;border:0!important;box-shadow:none!important}
 @media(max-width:599px){#selwrap #selbar{flex-wrap:wrap;gap:6px;padding:6px 8px;justify-content:space-between}#selName{display:none}#selbar button{min-height:40px;padding:0 10px;font-size:14px}#selbar .ar{width:36px;padding:0;font-size:16px}#selbar .rot{min-width:0;min-height:40px;font-size:15px;padding:0 10px;flex:1 1 auto}}
+.tg{display:inline-flex;align-items:center;gap:7px;background:var(--soft);border-color:transparent;color:var(--mut);padding:4px 12px 4px 8px}
+.tg .trk{flex:none;width:34px;height:20px;border-radius:999px;background:light-dark(#c3c9cf,#4a525c);position:relative;transition:background .15s}
+.tg .trk::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
+.tg .tst{font-size:12px;font-weight:700}.tg .tst::before{content:"끔"}
+button.tg.on{background:color-mix(in srgb,var(--brand) 12%,var(--panel));color:var(--ink);border-color:color-mix(in srgb,var(--brand) 45%,transparent)}
+.tg.on .trk{background:var(--brand)}.tg.on .trk::after{left:16px}.tg.on .tst{color:var(--brand)}.tg.on .tst::before{content:"켬"}
 </style>
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="build" content="20261218031215">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="build" content="20261218031751">
 </head>
 <body>
 <header>
@@ -124,8 +130,8 @@ textarea{width:100%;min-height:84px;margin-top:8px;font:13px/1.45 ui-monospace,m
 <div class="seg" id="slot" role="group" aria-label="배치안"><span class="lab">배치안</span><button data-s="A">A</button><button data-s="B">B</button><button data-s="C">C</button></div>
 <div class="zoom"><button id="zout" class="sm" aria-label="축소">−</button><button id="zpct" class="sm" aria-label="전체 맞춤">100%</button><button id="zin" class="sm" aria-label="확대">+</button></div>
 <span class="spacer"></span>
-<button id="snap" class="sm on" aria-pressed="true" title="끌 때 다른 가구·벽에 줄 맞춤">자석</button>
-<button id="dims" class="sm on" aria-pressed="true">치수</button>
+<button id="snap" class="sm tg on" aria-pressed="true" title="끌 때 다른 가구·벽에 줄 맞춤"><span class="trk"></span>자석 <span class="tst"></span></button>
+<button id="dims" class="sm tg on" aria-pressed="true" title="도면 치수 숫자 보이기·숨기기"><span class="trk"></span>치수 <span class="tst"></span></button>
 <button id="undo" class="sm" aria-label="되돌리기">↶ 되돌리기</button>
 <button id="clear" class="sm dan">모두 지우기</button>
 <button id="ssave" class="pri sm">저장</button>
